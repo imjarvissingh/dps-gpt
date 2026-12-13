@@ -1,4 +1,4 @@
-# dps-gpt-private
+# dps-gpt
 
 Local candidate for a synthetic school operations application. The app is in [`staging/notice-calendar-desk/`](staging/notice-calendar-desk/). Read [`PROJECT-STATE.md`](PROJECT-STATE.md) for scope and [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) for setup.
 
