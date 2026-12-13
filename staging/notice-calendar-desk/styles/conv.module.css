@@ -125,7 +125,6 @@
 }
 
 .proposalMuted {
-  opacity: 0.82;
   border-color: var(--border-soft);
   background: var(--surface-muted);
 }

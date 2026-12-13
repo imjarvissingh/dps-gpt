@@ -211,6 +211,9 @@ export function parse(message, { today, departments = [], context = null } = {})
   if (action === 'att.schedule_history' && /(?<![a-z])(?:last|this|previous) (?:week|month|quarter|year)|पिछले|(?<![a-z])since(?![a-z])/.test(text)) {
     return say('clarification', 'I can’t filter history by period. Ask “Show Teaching schedule history” to see every version.', { action, slots });
   }
+  if (action === 'att.department_schedule' && (word.vagueDate.test(text) || word.weekday.test(text))) {
+    return say('clarification', 'I can show the current department schedule. Ask without a relative period, or use HR Attendance for a dated view.', { action, slots });
+  }
 
   const carried = departments.find(d => d.id === prior.departmentId);
   if (named.length > 1) ask('departmentId', 'Which one department? I found more than one.');

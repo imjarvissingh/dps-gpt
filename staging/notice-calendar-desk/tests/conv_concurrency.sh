@@ -197,3 +197,15 @@ echo 'PASS 9 lost response: rolled back before commit; replayed after commit'
 until_is "select count(*) from pg_stat_activity where application_name in ('racer','blocker')" 0 'no leftover sessions'
 [ "$(q -c "select deadlocks from pg_stat_database where datname = current_database()")" = 0 ] || fail '10: deadlock detected'
 echo 'PASS 10 stored outcomes match stored versions; no deadlock'
+
+# 11. Cleanup skips an executed row while its confirmation replay is in flight.
+q -c "update dps_conv.proposals set decided_at=statement_timestamp()-interval '31 days' where id='$prop'" >/dev/null
+v=$(versions)
+hold "select 1 from dps_conv.proposals where id='$prop' for update;"
+confirm 13 1 "$prop" >"$tmp/retained" & retained=$!; waiting 1
+[ "$(q -c "select dps_conv.cleanup_proposals('$(uid 13)',100)")" = 0 ] || fail '11: cleanup removed a locked confirmation row'
+release; wait "$retained"
+[ "$(get "$tmp/retained" result.replayed)" = true ] && [ "$(state "$prop")" = executed ] || fail '11: replay failed during cleanup'
+[ "$(q -c "select dps_conv.cleanup_proposals('$(uid 13)',100)")" -ge 1 ] || fail '11: old executed row not cleaned after replay'
+[ "$(versions)" = "$v" ] || fail '11: cleanup changed schedule versions'
+echo 'PASS 11 confirmation replay and cleanup preserve the one-version invariant'

@@ -73,7 +73,7 @@ do $$ declare f record; n int; begin
       perform pg_temp.ok(not has_function_privilege('authenticated', f.oid, 'execute'), 'authenticated cannot execute ' || f.proname);
     end if;
   end loop;
-  perform pg_temp.ok(n = 4, 'exactly four new functions');
+  perform pg_temp.ok(n = 6, 'exactly six conversational functions');
 end $$;
 set local role authenticated;
 select pg_temp.raises('select * from dps_conv.proposals', '42501', 'no direct read of proposals');
@@ -316,7 +316,7 @@ do $$ declare a jsonb; res jsonb; rows jsonb; v bigint := pg_temp.versions(); f 
 end $$;
 rollback to s;
 
--- ===================================================================== 10. retention touches only this actor's old unexecuted rows
+-- ===================================================================== 10. age alone does not remove proposals before A6 lifecycle thresholds
 do $$ declare mine uuid; done uuid; theirs uuid; begin
   done := pg_temp.pid(pg_temp.prep(13, pg_temp.args(pg_temp.mon())));
   perform pg_temp.is_code(pg_temp.conf(13, done), null, 'executed row');
@@ -324,7 +324,7 @@ do $$ declare mine uuid; done uuid; theirs uuid; begin
   theirs := pg_temp.pid(pg_temp.prep(15, pg_temp.args(pg_temp.mon(), dept => '13')));
   update dps_conv.proposals set created_at = statement_timestamp() - interval '25 hours' where id in (mine, done, theirs);
   perform pg_temp.is_code(pg_temp.prep(13, pg_temp.args(pg_temp.mon(1), '08:30')), null, 'next prepare runs the cleanup');
-  perform pg_temp.ok(pg_temp.state(mine) is null, 'old unexecuted row removed');
+  perform pg_temp.ok(pg_temp.state(mine) = 'pending', 'created_at alone does not expire a proposal');
   perform pg_temp.ok(pg_temp.state(done) = 'executed', 'executed record kept');
   perform pg_temp.ok(pg_temp.state(theirs) = 'pending', 'another actor''s row kept');
 end $$;

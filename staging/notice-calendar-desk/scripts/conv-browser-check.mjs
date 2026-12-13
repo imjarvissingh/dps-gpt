@@ -44,6 +44,7 @@ const env = {
 delete env.VERCEL;
 delete env.DPS_AI_URL;
 delete env.DPS_AI_MODEL;
+const sql = query => execFileSync('psql', ['-X','-q','-At','-v','ON_ERROR_STOP=1','-h','127.0.0.1','-p',String(dbPort),'-d','dps_f2a_qa','-c',query], { env }).toString().trim();
 
 const check = async (name, fn) => {
   const start = performance.now();
@@ -78,7 +79,7 @@ const axe = async page => {
   await page.evaluate(axeSource);
   const v = await page.evaluate(() => axe.run(document, {
     runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }
-  }).then(r => r.violations.map(x => ({ id: x.id, impact: x.impact, nodes: x.nodes.length }))));
+  }).then(r => r.violations.map(x => ({ id: x.id, impact: x.impact, nodes: x.nodes.map(n => n.target) }))));
   assert(!v.some(x => ['critical', 'serious'].includes(x.impact)), JSON.stringify(v));
   return v;
 };
@@ -112,6 +113,15 @@ try {
       bytes: Number(r.headers()['content-length'] || 0)
     }));
     await page.goto(`${base}/assistant`, { waitUntil: 'networkidle' });
+    const transfer = await page.evaluate(() => {
+      const entries = performance.getEntriesByType('resource');
+      const js = entries.filter(e => new URL(e.name).pathname.endsWith('.js'));
+      return { encodedJsKiB:+(js.reduce((n,e)=>n+e.encodedBodySize,0)/1024).toFixed(2),
+        transferKiB:+(entries.reduce((n,e)=>n+e.transferSize,0)/1024).toFixed(2),
+        decodedJsKiB:+(js.reduce((n,e)=>n+e.decodedBodySize,0)/1024).toFixed(2),
+        initialResources:entries.length };
+    });
+    assert(transfer.encodedJsKiB < 200 && transfer.transferKiB < 500, JSON.stringify(transfer));
     await signIn(page, 'scheduleadmin');
     await page.waitForSelector('h2:has-text("How can I help with schedules?")');
     const axeViolations = await axe(page);
@@ -119,7 +129,7 @@ try {
     assert(csp.length === 0, `CSP violations: ${JSON.stringify(csp)}`);
     await page.screenshot({ path: join(shots, 'assistant-home.png'), fullPage: true });
     await ctx.close();
-    return { axeViolations: axeViolations.length, resourceCount: resources.length };
+    return { axeViolations: axeViolations.length, resourceCount: resources.length, transfer, browserVersion:browser.version() };
   });
 
   await check('mobile-320-reflow-and-hindi-wrapping', async () => {
@@ -132,6 +142,10 @@ try {
     await page.waitForSelector('h2:has-text("How can I help with schedules?")');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
     assert(!overflow, 'Horizontal overflow detected at 320px');
+    for (const width of [360, 640, 768]) {
+      await page.setViewportSize({ width, height:740 });
+      assert(!(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)), `Horizontal overflow at ${width}px`);
+    }
     await page.screenshot({ path: join(shots, 'assistant-mobile-320.png'), fullPage: true });
     await ctx.close();
   });
@@ -144,36 +158,109 @@ try {
     await page.goto(`${base}/assistant`, { waitUntil: 'networkidle' });
     await signIn(page, 'scheduleadmin');
     await page.waitForSelector('#chat-composer-input');
+    await page.fill('#chat-composer-input', 'Show the teaching department schedule');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('h3:has-text("Department schedules")');
+    const before = Number(sql("select count(*) from dps_att.schedule_versions where definition_id='b0000000-0000-4000-8000-000000000002'"));
     await page.fill('#chat-composer-input', 'Change the teaching department\'s working hours to 8 AM–3 PM from December 28.');
     await page.keyboard.press('Enter');
     await page.waitForSelector('button:has-text("Confirm and publish")');
+    assert(Number(sql("select count(*) from dps_att.schedule_versions where definition_id='b0000000-0000-4000-8000-000000000002'")) === before, 'Preparation published a schedule');
+    await axe(page);
     await page.getByRole('button', { name: 'Edit' }).click();
     await page.getByLabel('Start time').fill('08:30');
     await page.getByLabel('End time').fill('15:30');
     await page.getByRole('button', { name: 'Update preview' }).click();
     await page.waitForSelector('text=Superseded');
+    assert(Number(sql("select count(*) from dps_conv.proposals where state='superseded'")) >= 1, 'Edited proposal did not supersede prior proposal');
     await page.getByRole('button', { name: /Confirm and publish/ }).last().click();
     await page.waitForSelector('text=Published.');
+    assert(Number(sql("select count(*) from dps_att.schedule_versions where definition_id='b0000000-0000-4000-8000-000000000002'")) === before + 1, 'Publication did not persist exactly one version');
+    await axe(page);
+    await page.fill('#chat-composer-input', 'Show Teaching schedule history');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('h3:has-text("Schedule history")');
+    assert(await page.getByText('Version 2').count() >= 1, 'History omitted persisted version');
+    assert((await page.evaluate(() => window.__convCsp ?? [])).length === 0, 'CSP violation in proposal flow');
     await ctx.close();
+    const employee = await browser.newContext({ viewport:{ width:360, height:740 } });
+    const empPage = await employee.newPage();
+    await empPage.goto(`${base}/assistant`, { waitUntil:'networkidle' });
+    await signIn(empPage, 'attteacher');
+    await empPage.waitForSelector('#chat-composer-input');
+    await empPage.fill('#chat-composer-input','Show my schedule for 28 December 2026');
+    await empPage.keyboard.press('Enter');
+    await empPage.waitForSelector('h3:has-text("Your schedule")');
+    assert((await empPage.locator('main').innerText()).includes('08:30'), 'Future employee schedule omitted changed start');
+    await empPage.fill('#chat-composer-input','Show my schedule for 3 January 2027');
+    await empPage.keyboard.press('Enter');
+    await empPage.waitForSelector('h3:has-text("Your schedule") >> nth=1');
+    assert((await empPage.locator('main').innerText()).includes('Sunday'), 'Sunday schedule not shown');
+    await employee.close();
+  });
+
+  await check('cancel-ambiguous-unsupported-and-role-denial', async () => {
+    const ctx = await browser.newContext({ viewport:{ width:360, height:740 } });
+    const page = await ctx.newPage();
+    observe(page, 'assistant-negative');
+    await page.goto(`${base}/assistant`, { waitUntil:'networkidle' });
+    await signIn(page, 'scheduleadmin');
+    await page.waitForSelector('#chat-composer-input');
+    const versions = Number(sql("select count(*) from dps_att.schedule_versions where definition_id=(select id from dps_att.schedule_definitions where department_id='d0000000-0000-4000-8000-000000000013')"));
+    await page.fill('#chat-composer-input', 'Change support hours to 8 AM to 3 PM from December 28');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('button:has-text("Confirm and publish")');
+    await page.getByRole('button', { name:'Cancel', exact:true }).last().click();
+    await page.waitForSelector('text=Cancelled');
+    await axe(page);
+    assert(Number(sql("select count(*) from dps_att.schedule_versions where definition_id=(select id from dps_att.schedule_definitions where department_id='d0000000-0000-4000-8000-000000000013')")) === versions, 'Cancellation published a schedule');
+    await page.fill('#chat-composer-input','Change Teaching and Support hours to 8 AM to 3 PM from December 28');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('h3:has-text("More details needed")');
+    await axe(page);
+    await page.fill('#chat-composer-input','Show student marks');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('h3:has-text("Assistant response")');
+    await ctx.close();
+    const hrCtx = await browser.newContext({ viewport:{ width:1280, height:800 } });
+    const hrPage = await hrCtx.newPage();
+    const denied = [];
+    hrPage.on('response', r => { if (new URL(r.url()).pathname === '/api/conv/message') denied.push(r.status()); });
+    await hrPage.goto(`${base}/assistant`, { waitUntil:'networkidle' });
+    await signIn(hrPage, 'hr');
+    await hrPage.waitForSelector('#chat-composer-input');
+    await hrPage.fill('#chat-composer-input','Change support hours to 8 AM to 3 PM from December 28');
+    await hrPage.keyboard.press('Enter');
+    await hrPage.waitForSelector('h3:has-text("Request could not be completed")');
+    await axe(hrPage);
+    assert(denied.includes(403), 'HR write was not denied by HTTP 403');
+    assert((await hrPage.locator('main').innerText()).includes('Nothing was published'), 'HR denial did not explain non-publication');
+    await hrCtx.close();
   });
 
   await check('logout-and-back-privacy', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const page = await ctx.newPage();
+    await page.goto(`${base}/public`, { waitUntil: 'networkidle' });
     await page.goto(`${base}/assistant`, { waitUntil: 'networkidle' });
     await signIn(page, 'attteacher');
     await page.waitForSelector('#chat-composer-input');
+    await page.fill('#chat-composer-input', 'Show my schedule for 28 December 2026');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('h3:has-text("Your schedule")');
     await page.getByRole('button', { name: 'Sign out & clear session' }).first().click();
     await page.waitForSelector('h2:has-text("Sign in")');
-    await page.goBack().catch(() => {});
+    await page.goto(`${base}/public`, { waitUntil: 'networkidle' });
+    await page.goBack();
+    await page.waitForSelector('h2:has-text("Sign in")');
     const hasSignIn = await page.locator('h2:has-text("Sign in")').isVisible();
-    assert(hasSignIn, 'Back navigation revealed authenticated content after logout');
+    assert(hasSignIn && !(await page.locator('#chat-composer-input').count()) && !(await page.getByText('Your schedule', { exact:false }).count()), 'Back navigation revealed authenticated content after logout');
     await ctx.close();
   });
 } finally {
   await browser?.close().catch(() => {});
   server?.kill('SIGTERM');
-  execFileSync('bash', ['scripts/testdb.sh', 'stop'], { cwd: root, env, stdio: 'pipe' }).toString();
+  execFileSync('bash', ['scripts/testdb.sh', 'down'], { cwd: root, env, stdio: 'pipe' }).toString();
   rmSync(dbRoot, { recursive: true, force: true });
   writeFileSync(out, JSON.stringify({ results, errors, rejected }, null, 2));
 }

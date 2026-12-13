@@ -76,6 +76,7 @@ const clarifications = [
   ['What if we change teaching hours to 8 AM to 3 PM from 28 December', /Nothing has been prepared/],
   ['Change teaching hours and show my schedule', /two different/],
   ['Show my schedule next week', /calendar date/],
+  ['Teaching schedule next week?', /current department schedule/],
   ['Show last quarter\'s schedule changes', /filter history by period/]
 ];
 
