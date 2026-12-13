@@ -1,0 +1,893 @@
+{
+  "session.anonymous": {
+    "method": "GET",
+    "httpStatus": 200,
+    "response": {
+      "authenticated": false
+    }
+  },
+  "session.login.maintenance": {
+    "method": "POST",
+    "httpStatus": 200,
+    "request": {
+      "action": "login",
+      "email": "maintenance@example.test",
+      "password": "<password>"
+    },
+    "response": {
+      "authenticated": true,
+      "authMode": "test-adapter",
+      "user": {
+        "userId": "a0000000-0000-4000-8000-000000000001",
+        "expiresAt": "2026-12-11T17:22:23.893855+00:00",
+        "departments": [
+          {
+            "id": "d0000000-0000-4000-8000-000000000001",
+            "name": "Maintenance (fictional)",
+            "role": "non_teaching",
+            "slug": "maintenance"
+          }
+        ],
+        "displayName": "Sample Maintenance Staff"
+      }
+    }
+  },
+  "chat.clarification_required": {
+    "method": "POST",
+    "httpStatus": 200,
+    "request": {
+      "message": "Aaj ka maintenance report bana do.",
+      "clientRequestId": "673dc1f6-c9c2-4ed9-8dc5-a271da25842c"
+    },
+    "response": {
+      "conversationId": "af6bbafe-198f-4080-be61-d8c157819e68",
+      "messageId": "8bbe0e36-fd88-4523-930f-05115e1e3640",
+      "status": "clarification_required",
+      "assistantMessage": "What did you complete today, and what is still pending? (आज क्या पूरा हुआ और क्या बाकी है?)",
+      "actionProposal": null,
+      "confirmation": null,
+      "result": null,
+      "sources": [],
+      "inference": {
+        "mode": "deterministic",
+        "modelId": null
+      },
+      "error": null
+    }
+  },
+  "chat.inference_unavailable": {
+    "method": "POST",
+    "httpStatus": 200,
+    "request": {
+      "message": "hello there",
+      "clientRequestId": "3b06f32d-300a-477a-a75b-44a5342c7678"
+    },
+    "response": {
+      "conversationId": "7c27cb69-751b-46a1-bd8d-98a17875a900",
+      "messageId": "ef13189a-c53a-4632-aacb-6e2246941877",
+      "status": "inference_unavailable",
+      "assistantMessage": "The assistant model is not available and I could not read that as a command. Use the report form, or try “show pending tasks”.",
+      "actionProposal": null,
+      "confirmation": null,
+      "result": null,
+      "sources": [],
+      "inference": {
+        "mode": "deterministic",
+        "modelId": null
+      },
+      "error": {
+        "code": "inference_unavailable",
+        "message": "The assistant model is not available and I could not read that as a command. Use the report form, or try “show pending tasks”."
+      }
+    }
+  },
+  "chat.draft_ready": {
+    "method": "POST",
+    "httpStatus": 200,
+    "request": {
+      "message": "Aaj lab ka nal theek kar diya. Generator check kiya. Bulb order karna hai.",
+      "clientRequestId": "2c32a8bb-5d85-4963-8ddd-45f5947420a2"
+    },
+    "response": {
+      "conversationId": "b0653e2b-5057-4d34-b694-d3a5f3c60104",
+      "messageId": "630e584e-70bf-4d7e-ada3-97a296b3d148",
+      "assistantMessage": "Please review this draft. Nothing is saved until you submit it.",
+      "actionProposal": {
+        "action": "draft_daily_report",
+        "input": {
+          "completed": [
+            "Aaj lab ka nal theek kar diya",
+            "Generator check kiya"
+          ],
+          "pending": [
+            "Bulb order karna hai"
+          ],
+          "followUps": [
+            {
+              "title": "Bulb order karna hai"
+            }
+          ],
+          "departmentId": "d0000000-0000-4000-8000-000000000001"
+        }
+      },
+      "confirmation": {
+        "state": "pending",
+        "action": "submit_daily_report",
+        "result": null,
+        "payload": {
+          "notes": "",
+          "pending": [
+            "Bulb order karna hai"
+          ],
+          "completed": [
+            "Aaj lab ka nal theek kar diya",
+            "Generator check kiya"
+          ],
+          "followUps": [
+            {
+              "title": "Bulb order karna hai"
+            }
+          ],
+          "reportDate": "2026-12-11",
+          "departmentId": "d0000000-0000-4000-8000-000000000001"
+        },
+        "expiresAt": "2026-12-11T16:32:24.061467+00:00",
+        "department": {
+          "id": "d0000000-0000-4000-8000-000000000001",
+          "name": "Maintenance (fictional)"
+        },
+        "executedAt": null,
+        "confirmationId": "8c1d8fce-21ea-4cd2-a83d-47b7895fb271"
+      },
+      "result": null,
+      "sources": [],
+      "error": null,
+      "status": "draft_ready",
+      "inference": {
+        "mode": "deterministic",
+        "modelId": null
+      }
+    }
+  },
+  "confirm.pending_list": {
+    "method": "GET",
+    "httpStatus": 200,
+    "response": {
+      "recent": [],
+      "pending": [
+        {
+          "state": "pending",
+          "action": "submit_daily_report",
+          "result": null,
+          "payload": {
+            "notes": "",
+            "pending": [
+              "Bulb order karna hai"
+            ],
+            "completed": [
+              "Aaj lab ka nal theek kar diya",
+              "Generator check kiya"
+            ],
+            "followUps": [
+              {
+                "title": "Bulb order karna hai"
+              }
+            ],
+            "reportDate": "2026-12-11",
+            "departmentId": "d0000000-0000-4000-8000-000000000001"
+          },
+          "expiresAt": "2026-12-11T16:32:24.061467+00:00",
+          "department": {
+            "id": "d0000000-0000-4000-8000-000000000001",
+            "name": "Maintenance (fictional)"
+          },
+          "executedAt": null,
+          "confirmationId": "8c1d8fce-21ea-4cd2-a83d-47b7895fb271"
+        }
+      ]
+    }
+  },
+  "confirm.approve_report": {
+    "method": "POST",
+    "httpStatus": 200,
+    "request": {
+      "confirmationId": "8c1d8fce-21ea-4cd2-a83d-47b7895fb271",
+      "decision": "approve"
+    },
+    "response": {
+      "status": "completed",
+      "result": {
+        "status": "submitted",
+        "savedAt": "2026-12-11T16:22:24.179865+00:00",
+        "taskIds": [
+          "999468c7-3852-4e2d-bcf8-66d26541a76b"
+        ],
+        "version": 1,
+        "reportId": "a6e7afc2-afe9-4e89-b042-8c488a11e83f"
+      },
+      "confirmation": {
+        "state": "executed",
+        "action": "submit_daily_report",
+        "result": {
+          "status": "submitted",
+          "savedAt": "2026-12-11T16:22:24.179865+00:00",
+          "taskIds": [
+            "999468c7-3852-4e2d-bcf8-66d26541a76b"
+          ],
+          "version": 1,
+          "reportId": "a6e7afc2-afe9-4e89-b042-8c488a11e83f"
+        },
+        "payload": {
+          "notes": "",
+          "pending": [
+            "Bulb order karna hai"
+          ],
+          "completed": [
+            "Aaj lab ka nal theek kar diya",
+            "Generator check kiya"
+          ],
+          "followUps": [
+            {
+              "title": "Bulb order karna hai"
+            }
+          ],
+          "reportDate": "2026-12-11",
+          "departmentId": "d0000000-0000-4000-8000-000000000001"
+        },
+        "expiresAt": "2026-12-11T16:32:24.061467+00:00",
+        "department": {
+          "id": "d0000000-0000-4000-8000-000000000001",
+          "name": "Maintenance (fictional)"
+        },
+        "executedAt": "2026-12-11T16:22:24.179865+00:00",
+        "confirmationId": "8c1d8fce-21ea-4cd2-a83d-47b7895fb271"
+      }
+    }
+  },
+  "confirm.replay": {
+    "method": "POST",
+    "httpStatus": 200,
+    "request": {
+      "confirmationId": "8c1d8fce-21ea-4cd2-a83d-47b7895fb271",
+      "decision": "approve"
+    },
+    "response": {
+      "status": "completed",
+      "result": {
+        "status": "submitted",
+        "savedAt": "2026-12-11T16:22:24.179865+00:00",
+        "taskIds": [
+          "999468c7-3852-4e2d-bcf8-66d26541a76b"
+        ],
+        "version": 1,
+        "replayed": true,
+        "reportId": "a6e7afc2-afe9-4e89-b042-8c488a11e83f"
+      },
+      "confirmation": {
+        "state": "executed",
+        "action": "submit_daily_report",
+        "result": {
+          "status": "submitted",
+          "savedAt": "2026-12-11T16:22:24.179865+00:00",
+          "taskIds": [
+            "999468c7-3852-4e2d-bcf8-66d26541a76b"
+          ],
+          "version": 1,
+          "reportId": "a6e7afc2-afe9-4e89-b042-8c488a11e83f"
+        },
+        "payload": {
+          "notes": "",
+          "pending": [
+            "Bulb order karna hai"
+          ],
+          "completed": [
+            "Aaj lab ka nal theek kar diya",
+            "Generator check kiya"
+          ],
+          "followUps": [
+            {
+              "title": "Bulb order karna hai"
+            }
+          ],
+          "reportDate": "2026-12-11",
+          "departmentId": "d0000000-0000-4000-8000-000000000001"
+        },
+        "expiresAt": "2026-12-11T16:32:24.061467+00:00",
+        "department": {
+          "id": "d0000000-0000-4000-8000-000000000001",
+          "name": "Maintenance (fictional)"
+        },
+        "executedAt": "2026-12-11T16:22:24.179865+00:00",
+        "confirmationId": "8c1d8fce-21ea-4cd2-a83d-47b7895fb271"
+      }
+    }
+  },
+  "action.awaiting_confirmation": {
+    "method": "POST",
+    "httpStatus": 200,
+    "request": {
+      "action": "create_task",
+      "input": {
+        "title": "Check fire extinguishers"
+      },
+      "clientRequestId": "f599620d-d20d-4184-8612-a166acefdafb"
+    },
+    "response": {
+      "assistantMessage": "Please confirm. Nothing changes until you approve.",
+      "actionProposal": {
+        "action": "create_task",
+        "input": {
+          "title": "Check fire extinguishers",
+          "departmentId": "d0000000-0000-4000-8000-000000000001"
+        }
+      },
+      "confirmation": {
+        "state": "pending",
+        "action": "create_task",
+        "result": null,
+        "payload": {
+          "title": "Check fire extinguishers",
+          "departmentId": "d0000000-0000-4000-8000-000000000001"
+        },
+        "expiresAt": "2026-12-11T16:32:24.298426+00:00",
+        "department": {
+          "id": "d0000000-0000-4000-8000-000000000001",
+          "name": "Maintenance (fictional)"
+        },
+        "executedAt": null,
+        "confirmationId": "bc95e4e4-cfb2-473c-aa74-5385bc0432df"
+      },
+      "result": null,
+      "sources": [],
+      "error": null,
+      "status": "awaiting_confirmation"
+    }
+  },
+  "confirm.cancel": {
+    "method": "POST",
+    "httpStatus": 200,
+    "request": {
+      "confirmationId": "bc95e4e4-cfb2-473c-aa74-5385bc0432df",
+      "decision": "cancel"
+    },
+    "response": {
+      "status": "completed",
+      "result": {
+        "cancelled": true
+      },
+      "confirmation": {
+        "state": "cancelled",
+        "action": "create_task",
+        "result": null,
+        "payload": {
+          "title": "Check fire extinguishers",
+          "departmentId": "d0000000-0000-4000-8000-000000000001"
+        },
+        "expiresAt": "2026-12-11T16:32:24.298426+00:00",
+        "department": {
+          "id": "d0000000-0000-4000-8000-000000000001",
+          "name": "Maintenance (fictional)"
+        },
+        "executedAt": null,
+        "confirmationId": "bc95e4e4-cfb2-473c-aa74-5385bc0432df"
+      }
+    }
+  },
+  "error.409.conflict": {
+    "method": "POST",
+    "httpStatus": 409,
+    "request": {
+      "confirmationId": "bc95e4e4-cfb2-473c-aa74-5385bc0432df",
+      "decision": "approve"
+    },
+    "response": {
+      "status": "failed",
+      "error": {
+        "code": "conflict",
+        "message": "This draft was replaced or discarded. Review the latest one."
+      }
+    }
+  },
+  "action.update_task_status": {
+    "method": "POST",
+    "httpStatus": 200,
+    "request": {
+      "action": "update_task_status",
+      "input": {
+        "taskId": "999468c7-3852-4e2d-bcf8-66d26541a76b",
+        "status": "in_progress",
+        "expectedVersion": 1
+      },
+      "clientRequestId": "75646a8b-cff2-49d1-824f-8108c365fabc"
+    },
+    "response": {
+      "assistantMessage": "Please confirm. Nothing changes until you approve.",
+      "actionProposal": {
+        "action": "update_task_status",
+        "input": {
+          "taskId": "999468c7-3852-4e2d-bcf8-66d26541a76b",
+          "status": "in_progress",
+          "expectedVersion": 1
+        }
+      },
+      "confirmation": {
+        "state": "pending",
+        "action": "update_task_status",
+        "result": null,
+        "payload": {
+          "title": "Bulb order karna hai",
+          "status": "in_progress",
+          "taskId": "999468c7-3852-4e2d-bcf8-66d26541a76b",
+          "fromStatus": "pending",
+          "expectedVersion": 1
+        },
+        "expiresAt": "2026-12-11T16:32:24.476446+00:00",
+        "department": {
+          "id": "d0000000-0000-4000-8000-000000000001",
+          "name": "Maintenance (fictional)"
+        },
+        "executedAt": null,
+        "confirmationId": "5262f560-59f4-4c99-8113-0c9cb85097b3"
+      },
+      "result": null,
+      "sources": [],
+      "error": null,
+      "status": "awaiting_confirmation"
+    }
+  },
+  "error.410.confirmation_expired": {
+    "method": "POST",
+    "httpStatus": 410,
+    "request": {
+      "confirmationId": "5262f560-59f4-4c99-8113-0c9cb85097b3",
+      "decision": "approve"
+    },
+    "response": {
+      "status": "failed",
+      "error": {
+        "code": "confirmation_expired",
+        "message": "This review expired. Draft it again."
+      }
+    }
+  },
+  "chat.completed.pending_tasks": {
+    "method": "POST",
+    "httpStatus": 200,
+    "request": {
+      "message": "Show today's incomplete tasks.",
+      "clientRequestId": "66681c2d-6050-47e3-806c-6695ac1e1845"
+    },
+    "response": {
+      "conversationId": "9812188f-86b2-4f57-9aa9-3086a8040683",
+      "messageId": "699acf49-88ad-4af3-8fd0-0f235abbd351",
+      "assistantMessage": "1 pending task(s).",
+      "actionProposal": {
+        "action": "list_pending_tasks",
+        "input": {}
+      },
+      "confirmation": null,
+      "result": {
+        "tasks": [
+          {
+            "id": "999468c7-3852-4e2d-bcf8-66d26541a76b",
+            "title": "Bulb order karna hai",
+            "status": "pending",
+            "dueDate": null,
+            "version": 1,
+            "reportId": "a6e7afc2-afe9-4e89-b042-8c488a11e83f",
+            "canUpdate": true,
+            "updatedAt": "2026-12-11T16:22:24.179865+00:00",
+            "assigneeId": "a0000000-0000-4000-8000-000000000001",
+            "department": "Maintenance (fictional)",
+            "departmentId": "d0000000-0000-4000-8000-000000000001"
+          }
+        ],
+        "hasMore": false,
+        "totalCount": 1
+      },
+      "sources": [
+        {
+          "recordType": "task",
+          "id": "999468c7-3852-4e2d-bcf8-66d26541a76b",
+          "at": "2026-12-11T16:22:24.179865+00:00"
+        }
+      ],
+      "error": null,
+      "status": "completed",
+      "inference": {
+        "mode": "deterministic",
+        "modelId": null
+      }
+    }
+  },
+  "action.list_daily_reports": {
+    "method": "POST",
+    "httpStatus": 200,
+    "request": {
+      "action": "list_daily_reports",
+      "input": {},
+      "clientRequestId": "c421a628-4676-4330-8577-db386c145321"
+    },
+    "response": {
+      "assistantMessage": "Found 1 report(s).",
+      "actionProposal": {
+        "action": "list_daily_reports",
+        "input": {}
+      },
+      "confirmation": null,
+      "result": {
+        "to": "2026-12-11",
+        "from": "2026-12-11",
+        "hasMore": false,
+        "reports": [
+          {
+            "id": "a6e7afc2-afe9-4e89-b042-8c488a11e83f",
+            "author": "Sample Maintenance Staff",
+            "status": "submitted",
+            "department": "Maintenance (fictional)",
+            "reportDate": "2026-12-11",
+            "submittedAt": "2026-12-11T16:22:24.179865+00:00",
+            "departmentId": "d0000000-0000-4000-8000-000000000001"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "recordType": "report",
+          "id": "a6e7afc2-afe9-4e89-b042-8c488a11e83f",
+          "at": "2026-12-11T16:22:24.179865+00:00"
+        }
+      ],
+      "error": null,
+      "status": "completed"
+    }
+  },
+  "action.get_daily_report": {
+    "method": "POST",
+    "httpStatus": 200,
+    "request": {
+      "action": "get_daily_report",
+      "input": {
+        "reportId": "a6e7afc2-afe9-4e89-b042-8c488a11e83f"
+      },
+      "clientRequestId": "8e9f2c42-17ff-4e92-b14f-af21928a2dc7"
+    },
+    "response": {
+      "assistantMessage": "Here is the report.",
+      "actionProposal": {
+        "action": "get_daily_report",
+        "input": {
+          "reportId": "a6e7afc2-afe9-4e89-b042-8c488a11e83f"
+        }
+      },
+      "confirmation": null,
+      "result": {
+        "report": {
+          "id": "a6e7afc2-afe9-4e89-b042-8c488a11e83f",
+          "items": [
+            {
+              "text": "Aaj lab ka nal theek kar diya",
+              "state": "completed",
+              "position": 1
+            },
+            {
+              "text": "Generator check kiya",
+              "state": "completed",
+              "position": 2
+            },
+            {
+              "text": "Bulb order karna hai",
+              "state": "pending",
+              "position": 3
+            }
+          ],
+          "notes": "",
+          "status": "submitted",
+          "version": 1,
+          "department": "Maintenance (fictional)",
+          "reportDate": "2026-12-11",
+          "submittedAt": "2026-12-11T16:22:24.179865+00:00",
+          "departmentId": "d0000000-0000-4000-8000-000000000001"
+        }
+      },
+      "sources": [
+        {
+          "recordType": "report",
+          "id": "a6e7afc2-afe9-4e89-b042-8c488a11e83f",
+          "at": "2026-12-11T16:22:24.179865+00:00"
+        }
+      ],
+      "error": null,
+      "status": "completed"
+    }
+  },
+  "error.403.forbidden": {
+    "method": "POST",
+    "httpStatus": 403,
+    "request": {
+      "message": "Prepare today's operations summary.",
+      "clientRequestId": "cc6fc9e0-476b-4874-b025-be4fa5e170dc"
+    },
+    "response": {
+      "status": "failed",
+      "error": {
+        "code": "forbidden",
+        "message": "Only leadership can see department-wide status."
+      }
+    }
+  },
+  "error.404.not_found": {
+    "method": "POST",
+    "httpStatus": 404,
+    "request": {
+      "action": "get_daily_report",
+      "input": {
+        "reportId": "70f7c2c5-eeda-4f89-b71a-f3a87d7fa9fe"
+      },
+      "clientRequestId": "7d4e7666-b857-4bba-ad3d-4e2fecc45579"
+    },
+    "response": {
+      "status": "failed",
+      "error": {
+        "code": "not_found",
+        "message": "Report not found."
+      }
+    }
+  },
+  "error.422.validation_failed": {
+    "method": "POST",
+    "httpStatus": 422,
+    "request": {
+      "action": "create_task",
+      "input": {
+        "title": "x",
+        "role": "principal"
+      },
+      "clientRequestId": "86471361-84a4-4adf-97f4-1a957c4a22af"
+    },
+    "response": {
+      "status": "failed",
+      "error": {
+        "code": "validation_failed",
+        "message": "Check the highlighted fields.",
+        "fields": [
+          "$.role is not allowed"
+        ]
+      }
+    }
+  },
+  "error.400.invalid_request": {
+    "method": "POST",
+    "httpStatus": 400,
+    "request": {
+      "confirmationId": "8c1d8fce-21ea-4cd2-a83d-47b7895fb271",
+      "decision": "approve",
+      "confirmed": true
+    },
+    "response": {
+      "status": "failed",
+      "error": {
+        "code": "invalid_request",
+        "message": "Check the highlighted fields.",
+        "fields": [
+          "$.confirmed is not allowed"
+        ]
+      }
+    }
+  },
+  "session.login.principal": {
+    "method": "POST",
+    "httpStatus": 200,
+    "request": {
+      "action": "login",
+      "email": "principal@example.test",
+      "password": "<password>"
+    },
+    "response": {
+      "authenticated": true,
+      "authMode": "test-adapter",
+      "user": {
+        "userId": "a0000000-0000-4000-8000-000000000005",
+        "expiresAt": "2026-12-11T17:22:24.920738+00:00",
+        "departments": [
+          {
+            "id": "d0000000-0000-4000-8000-000000000002",
+            "name": "Academics (fictional)",
+            "role": "principal",
+            "slug": "academics"
+          },
+          {
+            "id": "d0000000-0000-4000-8000-000000000003",
+            "name": "Front Office (fictional)",
+            "role": "principal",
+            "slug": "office"
+          },
+          {
+            "id": "d0000000-0000-4000-8000-000000000001",
+            "name": "Maintenance (fictional)",
+            "role": "principal",
+            "slug": "maintenance"
+          }
+        ],
+        "displayName": "Sample Principal"
+      }
+    }
+  },
+  "chat.completed.summary": {
+    "method": "POST",
+    "httpStatus": 200,
+    "request": {
+      "message": "Prepare today's operations summary for the principal.",
+      "clientRequestId": "0352b456-e1dc-4a35-9eca-5c7cbd79b229"
+    },
+    "response": {
+      "conversationId": "4e4887b1-f05a-4bb5-b19c-4ee4b115b052",
+      "messageId": "68dbe82b-6179-4081-a87f-9fd2ed631456",
+      "assistantMessage": "2026-12-11: 1 report(s) from 3 department(s) in scope, 2 completed and 1 pending activities. Open tasks now: 1. Missing: Academics (fictional) (2026-12-11), Front Office (fictional) (2026-12-11).",
+      "actionProposal": {
+        "action": "get_operations_summary",
+        "input": {}
+      },
+      "confirmation": null,
+      "result": {
+        "to": "2026-12-11",
+        "from": "2026-12-11",
+        "counts": {
+          "reports": 1,
+          "openTasks": 1,
+          "departments": 3,
+          "pendingItems": 1,
+          "completedItems": 2,
+          "missingReports": 2
+        },
+        "missing": [
+          {
+            "date": "2026-12-11",
+            "name": "Academics (fictional)",
+            "departmentId": "d0000000-0000-4000-8000-000000000002"
+          },
+          {
+            "date": "2026-12-11",
+            "name": "Front Office (fictional)",
+            "departmentId": "d0000000-0000-4000-8000-000000000003"
+          }
+        ],
+        "completed": [
+          {
+            "text": "Aaj lab ka nal theek kar diya",
+            "reportId": "a6e7afc2-afe9-4e89-b042-8c488a11e83f",
+            "department": "Maintenance (fictional)",
+            "reportDate": "2026-12-11",
+            "submittedAt": "2026-12-11T16:22:24.179865+00:00",
+            "departmentId": "d0000000-0000-4000-8000-000000000001"
+          },
+          {
+            "text": "Generator check kiya",
+            "reportId": "a6e7afc2-afe9-4e89-b042-8c488a11e83f",
+            "department": "Maintenance (fictional)",
+            "reportDate": "2026-12-11",
+            "submittedAt": "2026-12-11T16:22:24.179865+00:00",
+            "departmentId": "d0000000-0000-4000-8000-000000000001"
+          }
+        ],
+        "openTasks": [
+          {
+            "title": "Bulb order karna hai",
+            "status": "pending",
+            "taskId": "999468c7-3852-4e2d-bcf8-66d26541a76b",
+            "dueDate": null,
+            "updatedAt": "2026-12-11T16:22:24.179865+00:00",
+            "department": "Maintenance (fictional)",
+            "departmentId": "d0000000-0000-4000-8000-000000000001"
+          }
+        ],
+        "truncated": false,
+        "generatedAt": "2026-12-11T16:22:24.978687+00:00",
+        "summaryText": "2026-12-11: 1 report(s) from 3 department(s) in scope, 2 completed and 1 pending activities. Open tasks now: 1. Missing: Academics (fictional) (2026-12-11), Front Office (fictional) (2026-12-11)."
+      },
+      "sources": [
+        {
+          "recordType": "report",
+          "id": "a6e7afc2-afe9-4e89-b042-8c488a11e83f",
+          "at": "2026-12-11T16:22:24.179865+00:00"
+        },
+        {
+          "recordType": "task",
+          "id": "999468c7-3852-4e2d-bcf8-66d26541a76b",
+          "at": "2026-12-11T16:22:24.179865+00:00"
+        }
+      ],
+      "error": null,
+      "status": "completed",
+      "inference": {
+        "mode": "deterministic",
+        "modelId": null
+      }
+    }
+  },
+  "chat.completed.missing_reports": {
+    "method": "POST",
+    "httpStatus": 200,
+    "request": {
+      "message": "Which departments haven't submitted their reports?",
+      "clientRequestId": "6eb8dab2-263c-4ef3-b22b-cf8ba00839c0"
+    },
+    "response": {
+      "conversationId": "fda9e588-acf5-42ca-a489-28f10447bc1d",
+      "messageId": "3d58682a-ffd5-40d2-b6a7-b3e1197bd8a7",
+      "assistantMessage": "No report yet for 2026-12-11 from: Academics (fictional), Front Office (fictional).",
+      "actionProposal": {
+        "action": "get_department_submission_status",
+        "input": {}
+      },
+      "confirmation": null,
+      "result": {
+        "reportDate": "2026-12-11",
+        "departments": [
+          {
+            "id": "d0000000-0000-4000-8000-000000000002",
+            "name": "Academics (fictional)",
+            "reports": [],
+            "submitted": false
+          },
+          {
+            "id": "d0000000-0000-4000-8000-000000000003",
+            "name": "Front Office (fictional)",
+            "reports": [],
+            "submitted": false
+          },
+          {
+            "id": "d0000000-0000-4000-8000-000000000001",
+            "name": "Maintenance (fictional)",
+            "reports": [
+              {
+                "id": "a6e7afc2-afe9-4e89-b042-8c488a11e83f",
+                "submittedAt": "2026-12-11T16:22:24.179865+00:00"
+              }
+            ],
+            "submitted": true
+          }
+        ],
+        "generatedAt": "2026-12-11T16:22:25.040523+00:00"
+      },
+      "sources": [
+        {
+          "recordType": "report",
+          "id": "a6e7afc2-afe9-4e89-b042-8c488a11e83f",
+          "at": "2026-12-11T16:22:24.179865+00:00"
+        }
+      ],
+      "error": null,
+      "status": "completed",
+      "inference": {
+        "mode": "deterministic",
+        "modelId": null
+      }
+    }
+  },
+  "session.logout": {
+    "method": "POST",
+    "httpStatus": 200,
+    "request": {
+      "action": "logout"
+    },
+    "response": {
+      "authenticated": false
+    }
+  },
+  "error.401.unauthenticated": {
+    "method": "POST",
+    "httpStatus": 401,
+    "request": {
+      "action": "list_pending_tasks",
+      "input": {}
+    },
+    "response": {
+      "status": "failed",
+      "error": {
+        "code": "unauthenticated",
+        "message": "Your session ended. Sign in again."
+      }
+    }
+  }
+}

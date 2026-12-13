@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Sample School | Notice &amp; Calendar Desk</title>
+<link rel="stylesheet" href="/desk.css"><script defer src="/desk.js"></script></head>
+<body><a href="#main-desk" class="skip-link">Skip to main content</a><header class="mast"><div class="wrap"><p>Sample School <span>Private staging</span></p><h1>Notice &amp; Calendar Desk</h1><nav class="mast-nav" aria-label="Return navigation"><a href="/public">Back to Public Info</a> <a href="/chat">Staff Operations</a></nav></div></header>
+<main id="main-desk" class="wrap" tabindex="-1">
+<p class="banner"><strong>Sample data only.</strong> This preview does not connect to a live school system or send school notices. Do not enter student or staff records.</p>
+<p id="feedback" role="status"></p>
+<section class="panel" aria-labelledby="chat-heading"><h2 id="chat-heading">Ask the desk</h2><p>Try a question about a sample holiday, school timings, or admissions. Unverified details should be checked with the school.</p>
+<form id="ask"><label>Question <input name="question" required maxlength="500" placeholder="Is school open tomorrow?"></label><label id="family-mode" class="checkbox" hidden><input type="checkbox" name="family" checked> Answer as a family-facing preview</label><button>Ask</button></form>
+<div id="answer" aria-live="polite"></div></section>
+<section class="panel" aria-labelledby="auth-heading"><h2 id="auth-heading">Admin access</h2>
+<p id="session">Checking access…</p>
+<form id="login" hidden><label>Staging email <input name="email" type="email" autocomplete="username" required></label><label>Password <input name="password" type="password" autocomplete="current-password" required></label><button>Sign in</button></form>
+<button type="button" class="secondary" id="logout" hidden>Sign out</button></section>
+<section class="panel" id="editor" aria-labelledby="editor-heading" hidden><h2 id="editor-heading">Draft a notice</h2>
+<p id="editing" role="status">Editors can save drafts. A publisher must review before publication.</p>
+<form id="draft">
+<label>Title <input name="title" maxlength="120" required></label>
+<label>Details <textarea name="body" rows="4" maxlength="2000" required></textarea></label>
+<div class="grid">
+<label>Category <select name="category"><option value="holiday">Holiday</option><option value="timing">School timings</option><option value="admissions">Admissions</option><option value="general">General</option></select></label>
+<label>Audience <select name="audience"><option value="staff">Staff</option><option value="public">Public sample preview</option></select></label>
+<label>Effective start (IST) <input name="start" type="date" required></label>
+<label>Effective end (IST) <input name="end" type="date" required></label>
+</div>
+<label>Optional official source URL <input name="sourceUrl" type="url" inputmode="url" placeholder="https://…" maxlength="500"></label>
+<div class="actions"><button>Save for review</button><button id="new-draft" class="secondary" type="button">Reset form</button></div></form></section>
+<section class="panel" id="review" aria-labelledby="review-heading" hidden><h2 id="review-heading">Drafts awaiting review</h2><div id="drafts"></div></section>
+<section class="panel" aria-labelledby="published-heading"><h2 id="published-heading">Published notices</h2><div id="notices"></div></section>
+<section class="panel" id="history-panel" aria-labelledby="history-heading" hidden><h2 id="history-heading">Recent admin history</h2><ol id="history"></ol></section>
+</main></body></html>

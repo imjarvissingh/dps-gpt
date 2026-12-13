@@ -1,0 +1,32 @@
+.shell { background:#102b3b; color:white; font: 14px/1.5 system-ui,sans-serif; }
+.skip { position:absolute; left:-10000px; top:0; background:white; color:#102b3b; padding:8px; z-index:100; }
+.skip:focus { left:8px; }
+.nav { display:flex; align-items:center; flex-wrap:wrap; gap:12px; max-width:1200px; margin:auto; padding:10px 16px; }
+.nav a, .nav button { color:white; font:inherit; padding:7px; border-radius:5px; background:none; border:0; text-decoration:none; cursor:pointer; }
+.nav a:hover, .nav button:hover, .active { background:#285671 !important; }
+.context { margin-left:auto; white-space:nowrap; }
+.menu, .close { display:none; }
+.shell :focus-visible { outline:3px solid #e9b44b; outline-offset:2px; }
+.loginPage { min-height:100vh; background:#f4f7f8; color:#102b3b; font:16px/1.5 system-ui,sans-serif; }
+.loginCard { max-width:520px; margin:40px auto; padding:24px; background:white; border:1px solid #d2dce0; border-radius:8px; }
+.loginCard form { display:grid; gap:14px; }
+.loginCard label { display:grid; gap:4px; }
+.loginCard input { font:inherit; padding:8px; border:1px solid #789; border-radius:4px; }
+.loginCard button { font:inherit; padding:10px; background:#102b3b; color:white; border:0; border-radius:4px; }
+.loginPage :focus-visible { outline:3px solid #996600; outline-offset:2px; }
+.leadershipMain { max-width:1120px; margin:auto; padding:20px; }
+.leadershipCards { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }
+.leadershipCards article { background:white; border:1px solid #d2dce0; border-radius:8px; padding:14px; }
+.leadershipCards h2 { font-size:1.05rem; margin:0; }
+.leadershipCards p { font-size:1.25rem; font-weight:700; }
+.leadershipTable { width:100%; border-collapse:collapse; background:white; }
+.leadershipTable th,.leadershipTable td { text-align:left; padding:9px; border-bottom:1px solid #d2dce0; }
+@media(max-width:600px) { .leadershipTable { display:block; overflow-x:auto; } }
+@media (max-width:960px) {
+  .menu { display:block; color:white; background:none; border:1px solid white; margin:8px; padding:8px 14px; font:inherit; }
+  .nav { display:none; }
+  .nav.open { display:flex; position:fixed; z-index:101; inset:0 auto 0 0; width:min(85vw,320px); max-width:none; overflow:auto; align-content:start; flex-direction:column; align-items:stretch; background:#102b3b; }
+  .nav.open .close { display:block; align-self:flex-end; }
+  .backdrop { position:fixed; inset:0; background:#0009; z-index:100; }
+  .context { margin-left:0; }
+}

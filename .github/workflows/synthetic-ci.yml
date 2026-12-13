@@ -1,0 +1,113 @@
+name: Synthetic validation
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: synthetic-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fast:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: staging/notice-calendar-desk
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: staging/notice-calendar-desk/package-lock.json
+      - run: npm ci
+      - name: Pure unit and contract checks
+        run: >-
+          node --test
+          tests/answer.test.mjs tests/app-workspaces.test.mjs
+          tests/att-csv.test.mjs tests/att-policy.test.mjs
+          tests/chat-ui.test.mjs tests/conversational.test.mjs
+          tests/core-contracts.test.mjs
+          tests/ops.test.mjs tests/public-knowledge.test.mjs
+      - name: Dependency audit
+        run: npm audit --audit-level=high
+      - name: Pull request diff hygiene
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: git diff --check "origin/$BASE_REF"...HEAD
+
+  integrated:
+    needs: fast
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: staging/notice-calendar-desk
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: staging/notice-calendar-desk/package-lock.json
+      - name: Install PostgreSQL 18 from official signed repository
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl ca-certificates gpg lsof
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl --fail --silent --show-error -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update
+          sudo apt-get install -y postgresql-18 postgresql-client-18
+          echo /usr/lib/postgresql/18/bin >> "$GITHUB_PATH"
+      - run: npm ci
+      - name: Install pinned Playwright Chromium
+        run: node node_modules/playwright-core/cli.js install --with-deps chromium
+      - name: Fresh SQL, concurrency, serial Node and production browser qualification
+        env:
+          DPS_OPS_TEST_DATABASE: dps_f2a_qa
+        run: |
+          set -euo pipefail
+          export DPS_TESTDB_DIR="$RUNNER_TEMP/dps-synthetic-data"
+          export DPS_TESTDB_PORT=55837
+          export PGHOST=127.0.0.1 PGPORT="$DPS_TESTDB_PORT" PGDATABASE=dps_f2a_qa
+          trap 'bash scripts/testdb.sh down' EXIT
+          node -e 'const s=require("node:net").createServer();s.once("error",()=>process.exit(1));s.listen(Number(process.env.DPS_TESTDB_PORT),"127.0.0.1",()=>s.close())'
+          bash scripts/testdb.sh reset
+          node --test --test-concurrency=1 tests/*.test.mjs
+          bash scripts/sql-tests.sh
+          bash scripts/testdb.sh reset
+          psql -X -q -v ON_ERROR_STOP=1 -f tests/att-x.sql
+          bash scripts/testdb.sh reset
+          bash tests/att-x_concurrency.sh
+          bash scripts/testdb.sh reset
+          bash tests/att-schedule-fix_concurrency.sh
+          bash scripts/testdb.sh down
+          trap - EXIT
+          unset DPS_TESTDB_DIR DPS_TESTDB_PORT PGHOST PGPORT PGDATABASE DPS_OPS_TEST_DATABASE
+          npm run build
+          mkdir -p ci-results
+          node scripts/release-check.mjs --skip-build --out=ci-results/release --shots=ci-results/release-shots
+          node scripts/att-browser-check.mjs ci-results/attendance.json
+          node scripts/admin-browser-check.mjs ci-results/admin.json
+      - name: Upload sanitized machine results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-results
+          path: |
+            staging/notice-calendar-desk/ci-results/*.json
+            staging/notice-calendar-desk/ci-results/release/release-check-results.json
+          if-no-files-found: ignore
+          retention-days: 7

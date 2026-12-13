@@ -1,0 +1,917 @@
+{
+  "version": "att-api-1",
+  "engine": "att-policy-1",
+  "rpc": {
+    "read": "dps_att_read(p_session, p_action, p)",
+    "write": "dps_att_write(p_session, p_action, p, p_request)"
+  },
+  "errorCodes": {
+    "invalid_request": 400,
+    "unauthenticated": 401,
+    "forbidden": 403,
+    "origin_rejected": 403,
+    "not_found": 404,
+    "method_not_allowed": 405,
+    "conflict": 409,
+    "confirmation_expired": 410,
+    "validation_failed": 422,
+    "rate_limited": 429,
+    "inference_unavailable": 503,
+    "service_unavailable": 503
+  },
+  "roles": [
+    "employee",
+    "dept_reviewer",
+    "hr_reviewer",
+    "schedule_admin",
+    "leadership_reviewer",
+    "product_admin"
+  ],
+  "evidenceStatuses": [
+    "simulated_available",
+    "simulated_location_unavailable",
+    "simulated_photo_unavailable",
+    "simulated_needs_review"
+  ],
+  "presenceStates": [
+    "present",
+    "absent",
+    "on_leave",
+    "on_duty",
+    "scheduled_off",
+    "pending",
+    "unresolved"
+  ],
+  "scheduleLevels": [
+    "override",
+    "event",
+    "employee",
+    "department",
+    "default"
+  ],
+  "calculationStates": [
+    "complete",
+    "provisional"
+  ],
+  "readActions": {
+    "my_today": {
+      "rpc": "dps_att_read",
+      "needs": "employee",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    "my_history": {
+      "rpc": "dps_att_read",
+      "needs": "employee",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": []
+      }
+    },
+    "calc_inputs": {
+      "rpc": "dps_att_read",
+      "needs": "employee | dept.read",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "employeeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "employeeId"
+        ]
+      }
+    },
+    "list_requests": {
+      "rpc": "dps_att_read",
+      "needs": "employee | dept.read",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected",
+              "cancelled",
+              "revoked"
+            ]
+          },
+          "departmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          }
+        },
+        "required": []
+      }
+    },
+    "list_calculations": {
+      "rpc": "dps_att_read",
+      "needs": "employee | dept.read",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "departmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reviewOnly": {
+            "type": "boolean"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          }
+        },
+        "required": []
+      }
+    },
+    "list_schedules": {
+      "rpc": "dps_att_read",
+      "needs": "schedule.read",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "campusId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "campusId"
+        ]
+      }
+    },
+    "get_month": {
+      "rpc": "dps_att_read",
+      "needs": "month.read",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "campusId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "month": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "campusId",
+          "month"
+        ]
+      }
+    }
+  },
+  "writeActions": {
+    "punch": {
+      "rpc": "dps_att_write",
+      "needs": "employee | assisted.punch",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "clock_in",
+              "clock_out"
+            ]
+          },
+          "evidenceStatus": {
+            "type": "string",
+            "enum": [
+              "simulated_available",
+              "simulated_location_unavailable",
+              "simulated_photo_unavailable",
+              "simulated_needs_review"
+            ]
+          },
+          "employeeId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      }
+    },
+    "create_request": {
+      "rpc": "dps_att_write",
+      "needs": "employee",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "leave",
+              "on_duty",
+              "correction"
+            ]
+          },
+          "fromDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "toDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "leaveType": {
+            "type": "string",
+            "enum": [
+              "casual",
+              "sick",
+              "earned",
+              "maternity",
+              "emergency",
+              "other"
+            ]
+          },
+          "part": {
+            "type": "string",
+            "enum": [
+              "full",
+              "first_half",
+              "second_half"
+            ]
+          },
+          "partMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 720
+          },
+          "dutyType": {
+            "type": "string",
+            "enum": [
+              "training",
+              "competition",
+              "coe_visit",
+              "bus_trip",
+              "inter_campus",
+              "other"
+            ]
+          },
+          "correctionEventType": {
+            "type": "string",
+            "enum": [
+              "clock_in",
+              "clock_out"
+            ]
+          },
+          "proposedAt": {
+            "type": "string",
+            "format": "instant",
+            "minLength": 20,
+            "maxLength": 40
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "kind",
+          "fromDate",
+          "reason"
+        ]
+      }
+    },
+    "cancel_request": {
+      "rpc": "dps_att_write",
+      "needs": "owner",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "requestId",
+          "expectedVersion"
+        ]
+      }
+    },
+    "decide_request": {
+      "rpc": "dps_att_write",
+      "needs": "request.decide",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "reject",
+              "revoke"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "requestId",
+          "decision",
+          "expectedVersion"
+        ]
+      }
+    },
+    "create_schedule": {
+      "rpc": "dps_att_write",
+      "needs": "schedule.write",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "campusId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "default",
+              "department",
+              "employee",
+              "event",
+              "override"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "departmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "employeeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "employeeIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 100
+          },
+          "version": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "effectiveFrom": {
+                "type": "string",
+                "format": "date"
+              },
+              "effectiveTo": {
+                "type": "string",
+                "format": "date"
+              },
+              "weekdays": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 7
+                },
+                "maxItems": 7
+              },
+              "dayKind": {
+                "type": "string",
+                "enum": [
+                  "work",
+                  "off"
+                ]
+              },
+              "shifts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "start": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 5
+                    },
+                    "end": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 5
+                    },
+                    "breakMinutes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 240
+                    }
+                  },
+                  "required": [
+                    "start",
+                    "end"
+                  ]
+                },
+                "maxItems": 3
+              },
+              "graceLateMinutes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 600
+              },
+              "earlyDepartureMinutes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 600
+              },
+              "halfDayThresholdMinutes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1440
+              },
+              "minWorkingMinutes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1440
+              }
+            },
+            "required": [
+              "effectiveFrom",
+              "dayKind"
+            ]
+          }
+        },
+        "required": [
+          "campusId",
+          "kind",
+          "name",
+          "version"
+        ]
+      }
+    },
+    "save_schedule_version": {
+      "rpc": "dps_att_write",
+      "needs": "schedule.write",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "definitionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "version": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "effectiveFrom": {
+                "type": "string",
+                "format": "date"
+              },
+              "effectiveTo": {
+                "type": "string",
+                "format": "date"
+              },
+              "weekdays": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 7
+                },
+                "maxItems": 7
+              },
+              "dayKind": {
+                "type": "string",
+                "enum": [
+                  "work",
+                  "off"
+                ]
+              },
+              "shifts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "start": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 5
+                    },
+                    "end": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 5
+                    },
+                    "breakMinutes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 240
+                    }
+                  },
+                  "required": [
+                    "start",
+                    "end"
+                  ]
+                },
+                "maxItems": 3
+              },
+              "graceLateMinutes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 600
+              },
+              "earlyDepartureMinutes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 600
+              },
+              "halfDayThresholdMinutes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1440
+              },
+              "minWorkingMinutes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1440
+              }
+            },
+            "required": [
+              "effectiveFrom",
+              "dayKind"
+            ]
+          }
+        },
+        "required": [
+          "definitionId",
+          "expectedVersion",
+          "version"
+        ]
+      }
+    },
+    "save_policy_version": {
+      "rpc": "dps_att_write",
+      "needs": "policy.write",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "campusId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "expectedVersionNo": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "graceLateMinutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 600
+          },
+          "earlyDepartureMinutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 600
+          },
+          "halfDayThresholdMinutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1440
+          },
+          "minWorkingMinutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1440
+          },
+          "correctionDeadlineDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 90
+          },
+          "absenceEvaluationMinutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1440
+          },
+          "missingClockoutReviewMinutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1440
+          }
+        },
+        "required": [
+          "campusId",
+          "effectiveFrom",
+          "expectedVersionNo"
+        ]
+      }
+    },
+    "save_holiday": {
+      "rpc": "dps_att_write",
+      "needs": "schedule.write",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "campusId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "campusId",
+          "date",
+          "name"
+        ]
+      }
+    },
+    "record_calculation": {
+      "rpc": "dps_att_write",
+      "needs": "calc.record",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "employeeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "presenceState": {
+            "type": "string",
+            "enum": [
+              "present",
+              "absent",
+              "on_leave",
+              "on_duty",
+              "scheduled_off",
+              "pending",
+              "unresolved"
+            ]
+          },
+          "reviewRequired": {
+            "type": "boolean"
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "maxItems": 40
+          },
+          "result": {
+            "type": "object"
+          },
+          "scheduleVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "policyVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "engineVersion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "inputDigest": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "referenceTime": {
+            "type": "string",
+            "format": "instant",
+            "minLength": 20,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "employeeId",
+          "workDate",
+          "presenceState",
+          "reviewRequired",
+          "engineVersion",
+          "inputDigest",
+          "result"
+        ]
+      }
+    },
+    "amend_calculation": {
+      "rpc": "dps_att_write",
+      "needs": "calc.record",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "employeeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "presenceState": {
+            "type": "string",
+            "enum": [
+              "present",
+              "absent",
+              "on_leave",
+              "on_duty",
+              "scheduled_off",
+              "pending",
+              "unresolved"
+            ]
+          },
+          "reviewRequired": {
+            "type": "boolean"
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "maxItems": 40
+          },
+          "result": {
+            "type": "object"
+          },
+          "scheduleVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "policyVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "engineVersion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "inputDigest": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "referenceTime": {
+            "type": "string",
+            "format": "instant",
+            "minLength": 20,
+            "maxLength": 40
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "employeeId",
+          "workDate",
+          "presenceState",
+          "reviewRequired",
+          "engineVersion",
+          "inputDigest",
+          "result",
+          "reason"
+        ]
+      }
+    },
+    "finalize_month": {
+      "rpc": "dps_att_write",
+      "needs": "month.finalize",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "campusId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "acknowledgeUnresolved": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "campusId",
+          "month"
+        ]
+      }
+    }
+  }
+}

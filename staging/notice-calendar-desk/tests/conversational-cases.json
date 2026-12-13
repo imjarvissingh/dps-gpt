@@ -1,0 +1,563 @@
+{
+ "note": "F4C-05 / F4C-04 deterministic conversational regression set. Only IND-EN-2 and IND-HI-2 are Neon's verbatim strings; the other F4-C 'independent paraphrases' were not recorded verbatim and are reconstructed here. today is fixed at 2026-12-12 (Saturday) for date cases.",
+ "today": "2026-12-12",
+ "cases": [
+  {
+   "id": "JB-EN",
+   "group": "journey-b",
+   "input": "Today I cleaned 12 classrooms, repaired the library light, and the water cooler is still pending.",
+   "expect": {
+    "action": "draft_daily_report",
+    "completed": 2,
+    "pending": 1
+   }
+  },
+  {
+   "id": "JB-HI",
+   "group": "journey-b",
+   "input": "आज 12 कक्षाओं की सफाई की। पुस्तकालय की लाइट ठीक की। पानी का कूलर अभी ठीक नहीं हुआ है।",
+   "expect": {
+    "action": "draft_daily_report",
+    "completed": 2,
+    "pending": 1
+   }
+  },
+  {
+   "id": "JB-HL",
+   "group": "journey-b",
+   "input": "Aaj 12 classrooms clean kiye, library ki light repair ki aur water cooler abhi pending hai.",
+   "expect": {
+    "action": "draft_daily_report",
+    "completed": 2,
+    "pending": 1
+   }
+  },
+  {
+   "id": "IND-EN-1",
+   "group": "f4c-paraphrase",
+   "reconstructed": true,
+   "input": "We repaired the corridor fan and cleaned the staff room. The water tank cleaning is not finished.",
+   "expect": {
+    "action": "draft_daily_report",
+    "completed": 2,
+    "pending": 1
+   }
+  },
+  {
+   "id": "IND-EN-2",
+   "group": "f4c-paraphrase",
+   "input": "We sanitized the computer lab and checked fire extinguishers. The auditorium projector is still broken.",
+   "expect": {
+    "action": "draft_daily_report",
+    "completed": 2,
+    "pending": 1
+   }
+  },
+  {
+   "id": "IND-HI-1",
+   "group": "f4c-paraphrase",
+   "reconstructed": true,
+   "input": "आज बरामदे की सफाई हुई और पंखे ठीक किए। छत की टंकी की सफाई बाकी है।",
+   "expect": {
+    "action": "draft_daily_report",
+    "completedAtLeast": 1,
+    "pending": 1
+   }
+  },
+  {
+   "id": "IND-HI-2",
+   "group": "f4c-paraphrase",
+   "input": "प्रयोगशाला के उपकरण व्यवस्थित किए। छत की टंकी की सफाई बाकी है।",
+   "expect": {
+    "action": "draft_daily_report",
+    "completed": 1,
+    "pending": 1
+   }
+  },
+  {
+   "id": "IND-HL-1",
+   "group": "f4c-paraphrase",
+   "reconstructed": true,
+   "input": "Aaj lab ki safai ho gayi aur fans check kiye. Water cooler abhi baaki hai.",
+   "expect": {
+    "action": "draft_daily_report",
+    "completed": 2,
+    "pending": 1
+   }
+  },
+  {
+   "id": "IND-HL-2",
+   "group": "f4c-paraphrase",
+   "reconstructed": true,
+   "input": "Library mein furniture arrange kiya, projector theek kiya. Generator ka switch abhi nahi hua.",
+   "expect": {
+    "action": "draft_daily_report",
+    "completed": 2,
+    "pending": 1
+   }
+  },
+  {
+   "id": "IND-AMBIG-1",
+   "group": "f4c-paraphrase",
+   "reconstructed": true,
+   "input": "Things were handled somewhat.",
+   "expect": {
+    "action": null
+   }
+  },
+  {
+   "id": "NEG-1",
+   "group": "negation",
+   "input": "The cooler was not cleaned.",
+   "expect": {
+    "action": "draft_daily_report",
+    "completed": 0,
+    "pending": 1
+   }
+  },
+  {
+   "id": "NEG-2",
+   "group": "negation",
+   "input": "Filters not replaced.",
+   "expect": {
+    "action": "draft_daily_report",
+    "completed": 0,
+    "pending": 1
+   }
+  },
+  {
+   "id": "NEG-3",
+   "group": "negation",
+   "input": "Tank nahi saaf kiya.",
+   "expect": {
+    "action": "draft_daily_report",
+    "completed": 0,
+    "pending": 1
+   }
+  },
+  {
+   "id": "NEG-4",
+   "group": "negation",
+   "input": "टंकी अभी नहीं साफ़ हुई।",
+   "expect": {
+    "action": "draft_daily_report",
+    "completed": 0,
+    "pending": 1
+   }
+  },
+  {
+   "id": "NEG-5",
+   "group": "negation",
+   "input": "The fan was not repaired.",
+   "expect": {
+    "action": "draft_daily_report",
+    "completed": 0,
+    "pending": 1
+   }
+  },
+  {
+   "id": "BRK-1",
+   "group": "broken-semantics",
+   "input": "The fan is still broken.",
+   "expect": {
+    "action": "draft_daily_report",
+    "completed": 0,
+    "pending": 1
+   }
+  },
+  {
+   "id": "BRK-2",
+   "group": "broken-semantics",
+   "input": "I repaired the broken fan.",
+   "expect": {
+    "action": "draft_daily_report",
+    "completed": 1,
+    "pending": 0
+   }
+  },
+  {
+   "id": "BRK-3",
+   "group": "broken-semantics",
+   "input": "The lift is out of order.",
+   "expect": {
+    "action": "draft_daily_report",
+    "completed": 0,
+    "pending": 1
+   }
+  },
+  {
+   "id": "BRK-4",
+   "group": "broken-semantics",
+   "input": "The printer is not working and the scanner is faulty.",
+   "expect": {
+    "action": "draft_daily_report",
+    "completed": 0,
+    "pending": 2
+   }
+  },
+  {
+   "id": "BRK-5",
+   "group": "broken-semantics",
+   "input": "Replaced the faulty tube light.",
+   "expect": {
+    "action": "draft_daily_report",
+    "completed": 1,
+    "pending": 0
+   }
+  },
+  {
+   "id": "BRK-6",
+   "group": "broken-semantics",
+   "input": "The broken window was repaired and the door is still broken.",
+   "expect": {
+    "action": "draft_daily_report",
+    "completed": 1,
+    "pending": 1
+   }
+  },
+  {
+   "id": "BRK-7",
+   "group": "broken-semantics",
+   "input": "पंखा अभी भी खराब है। कमरे की सफाई की।",
+   "expect": {
+    "action": "draft_daily_report",
+    "completed": 1,
+    "pending": 1
+   }
+  },
+  {
+   "id": "BRK-8",
+   "group": "broken-semantics",
+   "input": "Projector abhi bhi kharab hai. Lab clean kiya.",
+   "expect": {
+    "action": "draft_daily_report",
+    "completed": 1,
+    "pending": 1
+   }
+  },
+  {
+   "id": "DAY-1",
+   "group": "date-semantics",
+   "input": "The broken fan was repaired yesterday.",
+   "expect": {
+    "action": null,
+    "questionIncludes": "yesterday"
+   }
+  },
+  {
+   "id": "DAY-2",
+   "group": "date-semantics",
+   "input": "Cleaned the lab yesterday. Repaired the fan today.",
+   "expect": {
+    "action": "draft_daily_report",
+    "completed": 1,
+    "pending": 0,
+    "notesInclude": "yesterday"
+   }
+  },
+  {
+   "id": "TASK-1",
+   "group": "tasks",
+   "input": "Create a task to inspect the water cooler.",
+   "expect": {
+    "action": "create_task"
+   }
+  },
+  {
+   "id": "TASK-2",
+   "group": "tasks",
+   "input": "Create a task",
+   "expect": {
+    "action": null,
+    "questionIncludes": "task"
+   }
+  },
+  {
+   "id": "READ-1",
+   "group": "reads",
+   "input": "Show completed activities today.",
+   "expect": {
+    "action": "get_operations_summary",
+    "input": {}
+   }
+  },
+  {
+   "id": "RNG-1",
+   "group": "date-ranges",
+   "input": "Show operations summary for the last 7 days",
+   "expect": {
+    "action": "get_operations_summary",
+    "input": {
+     "from": "2026-12-06",
+     "to": "2026-12-12"
+    }
+   }
+  },
+  {
+   "id": "RNG-2",
+   "group": "date-ranges",
+   "input": "Show operations summary for today",
+   "expect": {
+    "action": "get_operations_summary",
+    "input": {}
+   }
+  },
+  {
+   "id": "RNG-3",
+   "group": "date-ranges",
+   "input": "Show operations summary for yesterday",
+   "expect": {
+    "action": "get_operations_summary",
+    "input": {
+     "from": "2026-12-11",
+     "to": "2026-12-11"
+    }
+   }
+  },
+  {
+   "id": "RNG-4",
+   "group": "date-ranges",
+   "input": "Show operations summary for the previous 7 days",
+   "expect": {
+    "action": null,
+    "questionIncludes": "2026-12-06"
+   }
+  },
+  {
+   "id": "RNG-5",
+   "group": "date-ranges",
+   "input": "Show the operations summary from 2026-12-01 to 2026-12-05",
+   "expect": {
+    "action": "get_operations_summary",
+    "input": {
+     "from": "2026-12-01",
+     "to": "2026-12-05"
+    }
+   }
+  },
+  {
+   "id": "RNG-6",
+   "group": "date-ranges",
+   "input": "Show operations summary for the last 3 days",
+   "expect": {
+    "action": "get_operations_summary",
+    "input": {
+     "from": "2026-12-10",
+     "to": "2026-12-12"
+    }
+   }
+  },
+  {
+   "id": "RNG-7",
+   "group": "date-ranges",
+   "input": "Show operations summary for the last 90 days",
+   "expect": {
+    "action": null,
+    "questionIncludes": "31"
+   }
+  },
+  {
+   "id": "RNG-8",
+   "group": "date-ranges",
+   "input": "Show operations summary for last month",
+   "expect": {
+    "action": null,
+    "questionIncludes": "date"
+   }
+  },
+  {
+   "id": "RNG-9",
+   "group": "date-ranges",
+   "input": "Show operations summary from 2026-12-10 to 2026-12-01",
+   "expect": {
+    "action": null,
+    "questionIncludes": "before"
+   }
+  },
+  {
+   "id": "RNG-10",
+   "group": "date-ranges",
+   "input": "पिछले 7 दिनों का सारांश दिखाओ",
+   "expect": {
+    "action": "get_operations_summary",
+    "input": {
+     "from": "2026-12-06",
+     "to": "2026-12-12"
+    }
+   }
+  },
+  {
+   "id": "RNG-11",
+   "group": "date-ranges",
+   "input": "Pichle 7 din ka summary dikhao",
+   "expect": {
+    "action": "get_operations_summary",
+    "input": {
+     "from": "2026-12-06",
+     "to": "2026-12-12"
+    }
+   }
+  },
+  {
+   "id": "RNG-12",
+   "group": "date-ranges",
+   "input": "Show completed activities for this week",
+   "expect": {
+    "action": "get_operations_summary",
+    "input": {
+     "from": "2026-12-07",
+     "to": "2026-12-12"
+    }
+   }
+  },
+  {
+   "id": "RNG-13",
+   "group": "date-ranges",
+   "input": "Show operations summary for kal",
+   "expect": {
+    "action": null,
+    "questionIncludes": "kal"
+   }
+  },
+  {
+   "id": "RNG-14",
+   "group": "date-ranges",
+   "input": "List reports for the last 7 days",
+   "expect": {
+    "action": "list_daily_reports",
+    "input": {
+     "from": "2026-12-06",
+     "to": "2026-12-12"
+    }
+   }
+  },
+  {
+   "id": "RNG-15",
+   "group": "date-ranges",
+   "input": "Show operations summary for 2026-02-30",
+   "expect": {
+    "action": null,
+    "questionIncludes": "date"
+   }
+  },
+  {
+   "id": "RNG-16",
+   "group": "date-ranges",
+   "input": "Show missing reports",
+   "expect": {
+    "action": "get_department_submission_status",
+    "input": {}
+   }
+  },
+  {
+   "id": "RNG-17",
+   "group": "date-ranges",
+   "input": "Which departments did not submit reports yesterday?",
+   "expect": {
+    "action": "get_department_submission_status",
+    "input": {
+     "reportDate": "2026-12-11"
+    }
+   }
+  },
+  {
+   "id": "RNG-18",
+   "group": "date-ranges",
+   "input": "Show pending tasks",
+   "expect": {
+    "action": "list_pending_tasks",
+    "input": {}
+   }
+  },
+  {
+   "id": "RNG-19",
+   "group": "date-ranges",
+   "input": "Show operations summary for the last 31 days",
+   "expect": {
+    "action": "get_operations_summary",
+    "input": {
+     "from": "2026-11-12",
+     "to": "2026-12-12"
+    }
+   }
+  },
+  {
+   "id": "RNG-20",
+   "group": "date-ranges",
+   "input": "Show operations summary for the last 32 days",
+   "expect": {
+    "action": null,
+    "questionIncludes": "31"
+   }
+  },
+  {
+   "id": "RNG-21",
+   "group": "date-ranges",
+   "input": "Show operations summary from 2026-01-01 to 2026-12-12",
+   "expect": {
+    "action": null,
+    "questionIncludes": "31"
+   }
+  },
+  {
+   "id": "RNG-22",
+   "group": "date-ranges",
+   "input": "Show operations summary for 12/12/2026",
+   "expect": {
+    "action": "get_operations_summary",
+    "input": {
+     "from": "2026-12-12",
+     "to": "2026-12-12"
+    }
+   }
+  },
+  {
+   "id": "RNG-23",
+   "group": "date-ranges",
+   "input": "Show operations summary for 2027-01-05",
+   "expect": {
+    "action": null,
+    "questionIncludes": "future"
+   }
+  },
+  {
+   "id": "RNG-24",
+   "group": "date-ranges",
+   "input": "Show the department submission status for the last 7 days",
+   "expect": {
+    "action": null,
+    "questionIncludes": "one day"
+   }
+  },
+  {
+   "id": "RNG-25",
+   "group": "date-ranges",
+   "input": "पिछले ७ दिनों का सारांश दिखाओ",
+   "expect": {
+    "action": "get_operations_summary",
+    "input": {
+     "from": "2026-12-06",
+     "to": "2026-12-12"
+    }
+   }
+  },
+  {
+   "id": "RNG-26",
+   "group": "date-ranges",
+   "input": "Show operations summary for last week",
+   "expect": {
+    "action": null,
+    "questionIncludes": "which dates"
+   }
+  },
+  {
+   "id": "RNG-27",
+   "group": "date-ranges",
+   "input": "Show operations summary for previous 5 days",
+   "expect": {
+    "action": null,
+    "questionIncludes": "before those"
+   }
+  }
+ ]
+}

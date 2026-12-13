@@ -1,0 +1,572 @@
+{
+  "version": "f2a-1",
+  "statuses": {
+    "server": [
+      "clarification_required",
+      "draft_ready",
+      "awaiting_confirmation",
+      "completed",
+      "failed",
+      "inference_unavailable"
+    ],
+    "clientOnly": [
+      "idle",
+      "processing",
+      "executing"
+    ]
+  },
+  "errorCodes": {
+    "invalid_request": 400,
+    "unauthenticated": 401,
+    "forbidden": 403,
+    "origin_rejected": 403,
+    "not_found": 404,
+    "method_not_allowed": 405,
+    "conflict": 409,
+    "confirmation_expired": 410,
+    "validation_failed": 422,
+    "rate_limited": 429,
+    "inference_unavailable": 503,
+    "service_unavailable": 503
+  },
+  "requests": {
+    "login": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "login"
+          ]
+        },
+        "email": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 254
+        },
+        "password": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      "required": [
+        "action",
+        "email",
+        "password"
+      ]
+    },
+    "logout": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "logout"
+          ]
+        }
+      },
+      "required": [
+        "action"
+      ]
+    },
+    "chat": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "clientRequestId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "conversationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "departmentId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "message",
+        "clientRequestId"
+      ]
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "draft_daily_report",
+            "submit_daily_report",
+            "create_task",
+            "update_task_status",
+            "list_daily_reports",
+            "get_daily_report",
+            "list_pending_tasks",
+            "get_department_submission_status",
+            "get_operations_summary"
+          ]
+        },
+        "input": {
+          "type": "object"
+        },
+        "clientRequestId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "action",
+        "input"
+      ]
+    },
+    "confirm": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "confirmationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "approve",
+            "cancel"
+          ]
+        }
+      },
+      "required": [
+        "confirmationId",
+        "decision"
+      ]
+    }
+  },
+  "actions": {
+    "draft_daily_report": {
+      "kind": "draft",
+      "confirm": true,
+      "executes": "submit_daily_report",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "departmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reportDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "completed": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "maxItems": 30
+          },
+          "pending": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "maxItems": 30
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "followUps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "dueDate": {
+                  "type": "string",
+                  "format": "date"
+                }
+              },
+              "required": [
+                "title"
+              ]
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "completed",
+          "pending"
+        ]
+      }
+    },
+    "submit_daily_report": {
+      "kind": "write",
+      "confirm": true,
+      "via": "/api/ops/confirm",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "confirmationId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "confirmationId"
+        ]
+      }
+    },
+    "create_task": {
+      "kind": "write",
+      "confirm": true,
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "departmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "reportId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "title"
+        ]
+      }
+    },
+    "update_task_status": {
+      "kind": "write",
+      "confirm": true,
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "in_progress",
+              "blocked",
+              "completed"
+            ]
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "taskId",
+          "status",
+          "expectedVersion"
+        ]
+      }
+    },
+    "list_daily_reports": {
+      "kind": "read",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "departmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": []
+      }
+    },
+    "get_daily_report": {
+      "kind": "read",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reportId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "reportId"
+        ]
+      }
+    },
+    "list_pending_tasks": {
+      "kind": "read",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "departmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dueBefore": {
+            "type": "string",
+            "format": "date"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": []
+      }
+    },
+    "get_department_submission_status": {
+      "kind": "read",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "departmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reportDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": []
+      }
+    },
+    "get_operations_summary": {
+      "kind": "read",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "departmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": []
+      }
+    }
+  },
+  "model": {
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "proposed_action",
+            "clarification"
+          ]
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "draft_daily_report",
+            "create_task",
+            "list_pending_tasks",
+            "list_daily_reports",
+            "get_department_submission_status",
+            "get_operations_summary"
+          ]
+        },
+        "input": {
+          "type": "object"
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "inputs": {
+      "draft_daily_report": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reportDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "completed": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "maxItems": 30
+          },
+          "pending": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "maxItems": 30
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "followUps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "dueDate": {
+                  "type": "string",
+                  "format": "date"
+                }
+              },
+              "required": [
+                "title"
+              ]
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "completed",
+          "pending"
+        ]
+      },
+      "create_task": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "list_pending_tasks": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      },
+      "list_daily_reports": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": []
+      },
+      "get_department_submission_status": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reportDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": []
+      },
+      "get_operations_summary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": []
+      }
+    }
+  }
+}

@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Keep the application's source library tracked despite the Python template's lib/ rule.
+!staging/notice-calendar-desk/lib/
