@@ -262,6 +262,22 @@ test('conversational HTTP routes', { skip:!database && 'DPS_OPS_TEST_DATABASE no
     assert.equal(r.code, 409); assert.equal(versions(), before);
   });
 
+  await t.test('a refusal by the domain service at confirm is 422 and publishes nothing', async () => {
+    const c = await prepare('scheduleadmin', `Change administration hours to 8 AM to 4 PM from ${spoken(from)}`);
+    const count = () => sql('select count(*) from dps_att.schedule_versions');
+    const before = count();
+    sql(`create function public.zz_refuse() returns trigger language plpgsql as 'begin raise check_violation; end';
+         create trigger zz_refuse before insert on dps_att.schedule_versions for each row execute function public.zz_refuse()`);
+    try {
+      const r = await decide('scheduleadmin', c.confirmationId);
+      assert.equal(r.code, 422, JSON.stringify(r.data)); assert.equal(errorCode(r), 'validation_failed');
+      assert.equal(count(), before);
+      assert.equal((await decide('scheduleadmin', c.confirmationId)).code, 409, 'the failed proposal is closed');
+    } finally {
+      sql('drop function public.zz_refuse() cascade');
+    }
+  });
+
   await t.test('a response that fails its contract after commit is reported as retry-safe, not as failure to save', async () => {
     const c = await prepare('scheduleadmin', `Change support hours to 7 AM to 2 PM from ${spoken(from)}`);
     assert.equal((await decide('scheduleadmin', c.confirmationId)).code, 200);
@@ -278,6 +294,6 @@ test('conversational HTTP routes', { skip:!database && 'DPS_OPS_TEST_DATABASE no
 
   await t.test('every response category was exercised', () => {
     for (const k of ['conversation-response:200', 'clarification-response:200', 'readonly-result:200', 'confirmation-response:200',
-      ...[400, 401, 403, 404, 405, 409, 410, 429, 503].map(n => 'error-envelope:' + n)]) assert.ok(seen.has(k), k);
+      ...[400, 401, 403, 404, 405, 409, 410, 422, 429, 503].map(n => 'error-envelope:' + n)]) assert.ok(seen.has(k), k);
   });
 });
