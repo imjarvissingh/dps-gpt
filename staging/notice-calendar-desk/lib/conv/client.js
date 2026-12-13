@@ -25,7 +25,7 @@ export const ERROR_MESSAGES = Object.freeze({
   origin_rejected: 'This request was blocked by origin protection. Reload the page and try again.',
   not_found: 'This review was not found.',
   method_not_allowed: 'This request method is not supported.',
-  conflict: 'The schedule changed after this review was prepared. Nothing was published. Prepare the change again.',
+  conflict: 'This review has a conflict. Check its current status before preparing another change.',
   confirmation_expired: 'This review expired. Nothing was published. Prepare the change again.',
   validation_failed: 'Check the requested values and try again.',
   rate_limited: 'Too many requests right now. Wait a moment and try again.',

@@ -15,7 +15,7 @@
 .row > label { margin: 0.25rem 0; }
 .page button, .linkbtn { font: inherit; min-height: 2.75rem; padding: 0.5rem 1rem; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
 .page button:disabled { opacity: 0.55; cursor: not-allowed; }
-.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+.page button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
 .primary:hover:not(:disabled) { background: var(--accent-hover); }
 .danger { color: var(--danger); border-color: var(--danger); }
 .ghost { background: transparent; }

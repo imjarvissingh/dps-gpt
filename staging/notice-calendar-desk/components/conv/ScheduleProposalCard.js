@@ -30,6 +30,9 @@ export default function ScheduleProposalCard({
   const [editError, setEditError] = useState('');
   const [clientExpired, setClientExpired] = useState(false);
   const outcomeRef = useRef(null);
+  const editRef = useRef(null);
+  const editStartRef = useRef(null);
+  const restoreEditFocusRef = useRef(false);
 
   const lifecycle = resolveProposalLifecycle(confirmation, { ...localState, clientExpired });
   const cmp = proposalComparison(confirmation);
@@ -50,10 +53,18 @@ export default function ScheduleProposalCard({
   }, [confirmation?.expiresAt, lifecycle.phase]);
 
   useEffect(() => {
-    if (['executed', 'cancelled', 'conflict', 'expired', 'unknown_outcome'].includes(lifecycle.phase)) {
+    if (['executed', 'cancelled', 'superseded', 'conflict', 'expired', 'unknown_outcome'].includes(lifecycle.phase)) {
       outcomeRef.current?.focus();
     }
   }, [lifecycle.phase]);
+
+  useEffect(() => {
+    if (editing) editStartRef.current?.focus();
+    else if (restoreEditFocusRef.current) {
+      restoreEditFocusRef.current = false;
+      editRef.current?.focus();
+    }
+  }, [editing]);
 
   function handleEditSubmit(e) {
     e.preventDefault();
@@ -194,7 +205,7 @@ export default function ScheduleProposalCard({
           <div className={s.row}>
             <label>
               Start time
-              <input type="time" value={start} onChange={e => setStart(e.target.value)} required />
+              <input ref={editStartRef} type="time" value={start} onChange={e => setStart(e.target.value)} required />
             </label>
             <label>
               End time
@@ -210,7 +221,7 @@ export default function ScheduleProposalCard({
             </label>
           </div>
           <div className={c.actionsRow}>
-            <button type="button" onClick={() => { setEditing(false); setEditError(''); }}>
+            <button type="button" onClick={() => { restoreEditFocusRef.current = true; setEditing(false); setEditError(''); }}>
               Cancel edit
             </button>
             <button type="submit" className={s.primary}>
@@ -223,7 +234,7 @@ export default function ScheduleProposalCard({
       {(lifecycle.canEdit || lifecycle.canCancel || lifecycle.canConfirm || lifecycle.canPrepareAgain || lifecycle.canCheckAgain) && (
         <div className={c.actionsRow}>
           {lifecycle.canEdit && !editing && (
-            <button type="button" onClick={() => setEditing(true)} disabled={lifecycle.isBusy}>
+            <button ref={editRef} type="button" onClick={() => setEditing(true)} disabled={lifecycle.isBusy}>
               Edit
             </button>
           )}
@@ -257,7 +268,7 @@ export default function ScheduleProposalCard({
               className={s.primary}
               onClick={() => onCheckAgain?.(confirmation.confirmationId)}
             >
-              Check again
+              {localState.originalDecision === 'cancel' ? 'Check cancellation status' : 'Check approval result'}
             </button>
           )}
         </div>

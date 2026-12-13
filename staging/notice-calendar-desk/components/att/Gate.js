@@ -18,12 +18,13 @@ export default function Gate({ title, current, allow, denied, children }) {
   const [ws, setWs] = useState(null);
   const [error, setError] = useState('');
   const clear = useCallback(() => { setUser(null); setWs(null); setPhase('out'); }, []);
+  const expire = useCallback(() => { setError('Your session ended. Please sign in again.'); clear(); }, [clear]);
   const enter = useCallback(async u => { setUser(u); setWs(await workspace()); setPhase('in'); }, []);
 
   useEffect(() => {
-    setExpired(() => { setError('Your session ended. Please sign in again.'); clear(); });
+    setExpired(expire);
     auth.me().then(r => r.authenticated ? enter(r.user) : setPhase('out')).catch(() => setPhase('unavailable'));
-  }, [enter, clear]);
+  }, [enter, expire]);
 
   async function login(e) {
     e.preventDefault(); setError('');
@@ -62,7 +63,7 @@ export default function Gate({ title, current, allow, denied, children }) {
           </form>
         )}
         {phase === 'in' && (allow(ws)
-          ? children({ ws, user, logout })
+          ? children({ ws, user, logout, expire })
           : <div className={s.card}><h2>{denied.title}</h2><p>{denied.text}</p>{denied.href && <p><a href={denied.href}>{denied.link}</a></p>}</div>)}
       </main>
     </div>

@@ -152,8 +152,10 @@
   line-height: 1.4;
 }
 
-.cardHeading:focus {
-  outline: none;
+.cardHeading:focus,
+.statusPill:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
 }
 
 .statusPill {
@@ -293,8 +295,6 @@
 }
 
 .composerRegion {
-  position: sticky;
-  bottom: 0;
   background: var(--bg);
   padding-top: 0.5rem;
   border-top: 1px solid var(--border-soft);

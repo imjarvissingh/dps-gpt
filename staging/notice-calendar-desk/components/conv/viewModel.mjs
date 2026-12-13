@@ -216,11 +216,11 @@ export function resolveProposalLifecycle(confirmation, local = {}) {
   if (state === 'conflict' || local.errorCode === 'conflict') {
     return {
       phase: 'conflict',
-      statusText: 'No longer current — nothing was published',
+      statusText: 'Review conflict — see the server response',
       canEdit: false,
       canCancel: false,
       canConfirm: false,
-      canPrepareAgain: true,
+      canPrepareAgain: /schedule changed/i.test(local.errorMessage ?? ''),
       canCheckAgain: false,
       isMuted: false,
       isBusy: false,
@@ -236,12 +236,12 @@ export function resolveProposalLifecycle(confirmation, local = {}) {
   ) {
     return {
       phase: 'unknown_outcome',
-      statusText: 'We could not confirm the result. Nothing was assumed saved.',
+      statusText: 'Result uncertain — check the original decision',
       canEdit: false,
       canCancel: false,
       canConfirm: false,
       canPrepareAgain: false,
-      canCheckAgain: true,
+      canCheckAgain: local.originalDecision === 'approve' || local.originalDecision === 'cancel',
       isMuted: false,
       isBusy: false,
       hasSchedule: false,

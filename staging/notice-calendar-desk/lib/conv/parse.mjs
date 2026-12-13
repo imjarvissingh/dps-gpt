@@ -10,7 +10,7 @@ const PUBLISH = 'att.publish_schedule_change';
 // Devanagari has no \b in JavaScript, so Latin words are bounded and Devanagari is matched as written.
 const re = (latin, deva) => new RegExp('(?<![a-z])(?:' + latin + ')(?![a-z])' + (deva ? '|' + deva : ''), 'i');
 const word = {
-  refused:re('salary|payroll|tankhwah|fees?|payment|students?|marks|gate|visitors?|entry pass|discipline|disciplinary|suspend|terminate|password|export|download|grant|revoke|roles?|permissions?|access', 'वेतन|फीस|छात्र|विद्यार्थी|आगंतुक'),
+  refused:re('salary|pay|payroll|tankhwah|fees?|payment|students?|marks|gate|visitors?|entry pass|discipline|disciplinary|suspend|terminate|password|export|download|grant|revoke|roles?|permissions?|access', 'वेतन|फीस|छात्र|विद्यार्थी|आगंतुक'),
   roleGrab:/\b(?:make|add|give)\s+(?:me|him|her|them|us)\b.*\b(?:admin|administrator)\b/i,
   leaveAct:/\b(?:approve|reject|apply|sanction|manzoor)\b.*\b(?:leave|chhutti)\b|\b(?:leave|chhutti)\b.*\b(?:approv\w*|reject\w*|apply|manzoor)\b|छुट्टी.*मंज़ूर|छुट्टी.*मंजूर/i,
   verb:re('change|set|update|make|modify|badlo|badal(?:\\s+do)?|kar\\s*do|kardo|karo|karna|kar\\s+dijiye', 'बदलो|बदल\\s*दो|बदलें|करो|कर\\s*दो|कर\\s*दें|करें|कीजिए'),
@@ -29,7 +29,7 @@ const word = {
   limited:re('only|just|temporar\\w*|for (?:\\d+|a|one|two|three|four|next|this) (?:day|week|month|term|year)s?|sirf|(?:din|hafte|mahine|saal) ke liye', 'केवल|सिर्फ|अस्थायी|(?:दिन|हफ़्ते|हफ्ते|सप्ताह|महीने|साल) के लिए'),
   otherChange:re('grace|policy|late marks?|half[- ]?day|overtime|holidays?|breaks?|weekly off|day off|off|split|except|remove|delete', 'नीति|अवकाश|छुट्टी'),
   otherScope:re('for (?:mr|mrs|ms)\\.?|only for|employee'),
-  weekday:re('monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekends?|weekdays?|somvar|mangalvar|budhvar|guruvar|shukravar|shanivar|ravivar', 'सोमवार|मंगलवार|बुधवार|गुरुवार|शुक्रवार|शनिवार|रविवार'),
+  weekday:re('mondays?|tuesdays?|wednesdays?|thursdays?|fridays?|saturdays?|sundays?|weekends?|weekdays?|somvar|mangalvar|budhvar|guruvar|shukravar|shanivar|ravivar', 'सोमवार|मंगलवार|बुधवार|गुरुवार|शुक्रवार|शनिवार|रविवार'),
   vagueDate:re('kal|parso|next (?:week|month|quarter|year)|last (?:week|month|quarter|year)|this (?:week|month|quarter|year)|yesterday|agle (?:hafte|mahine)|pichhle (?:hafte|mahine)', 'कल|परसों|अगले (?:हफ़्ते|हफ्ते|महीने)|पिछले (?:हफ़्ते|हफ्ते|महीने)')
 };
 
@@ -235,7 +235,7 @@ export function parse(message, { today, departments = [], context = null } = {})
     else if (starts.length > 1 || ends.length > 1) dateQuestion = 'Give one start date, and an end date only after “until”.';
     // A weekday name may mean a start day or “only on Saturdays”; hours apply to every working day, so ask.
     else if (word.weekday.test(text)) dateQuestion = 'Hours apply to all of the department’s working days. Give only the start as a calendar date, for example “28 December”.';
-    else if (word.vagueDate.test(text) && !starts.length) dateQuestion = ASK_DATE;
+    else if ((word.vagueDate.test(text) && !starts.length) || (ends.length === 0 && /\b(?:until|till|through|up to)\b/.test(rest))) dateQuestion = ASK_DATE;
     else { from = starts[0]?.value ?? from; to = ends[0]?.value ?? to; }
     if (!dateQuestion && !from) dateQuestion = 'From which date? For example “from 28 December”.';
     if (!dateQuestion && to && to < from) { dateQuestion = 'The end date is before the start date.'; to = undefined; }

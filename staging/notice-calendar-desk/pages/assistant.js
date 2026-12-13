@@ -26,7 +26,7 @@ function appendMessage(list, item) {
   return next.length > MAX_MESSAGES ? next.slice(next.length - MAX_MESSAGES) : next;
 }
 
-function AssistantWorkspace({ ws, user, logout }) {
+function AssistantWorkspace({ ws, user, logout, expire }) {
   const [conversationId, setConversationId] = useState(() => newRequestId());
   const [messages, setMessages] = useState([]);
   const [pendingContext, setPendingContext] = useState(null);
@@ -37,6 +37,7 @@ function AssistantWorkspace({ ws, user, logout }) {
 
   const epochRef = useRef(0);
   const inFlightConfirmRef = useRef(new Set());
+  const decisionsRef = useRef(new Map());
   const lastRetryRef = useRef(null);
   const newestHeadingRef = useRef(null);
 
@@ -48,6 +49,7 @@ function AssistantWorkspace({ ws, user, logout }) {
   const clearConversation = useCallback(() => {
     epochRef.current += 1;
     inFlightConfirmRef.current.clear();
+    decisionsRef.current.clear();
     lastRetryRef.current = null;
     setConversationId(newRequestId());
     setMessages([]);
@@ -69,7 +71,8 @@ function AssistantWorkspace({ ws, user, logout }) {
 
   const handleUnauthenticated = useCallback(() => {
     clearConversation();
-  }, [clearConversation]);
+    expire?.();
+  }, [clearConversation, expire]);
 
   const clientRef = useRef(null);
   if (!clientRef.current) {
@@ -119,7 +122,6 @@ function AssistantWorkspace({ ws, user, logout }) {
 
     if (!res.ok) {
       if (res.httpStatus === 401) {
-        await logout?.();
         return;
       }
       const errMsg = res.data?.error?.message ?? 'The request failed. Please try again.';
@@ -154,13 +156,16 @@ function AssistantWorkspace({ ws, user, logout }) {
   }
 
   async function handleConfirmDecision(confirmationId, decision) {
-    if (!confirmationId || inFlightConfirmRef.current.has(confirmationId)) return;
+    if (!confirmationId || !['approve', 'cancel'].includes(decision) || inFlightConfirmRef.current.has(confirmationId)) return;
+    const original = decisionsRef.current.get(confirmationId);
+    if (original && original !== decision) return;
+    if (!original) decisionsRef.current.set(confirmationId, decision);
     inFlightConfirmRef.current.add(confirmationId);
     const epoch = epochRef.current;
 
     setProposalStates(prev => ({
       ...prev,
-      [confirmationId]: { ...prev[confirmationId], inFlight: decision, errorMessage: '', errorCode: null }
+      [confirmationId]: { ...prev[confirmationId], originalDecision: decision, inFlight: decision, errorMessage: '', errorCode: null }
     }));
     setAnnouncement(decision === 'cancel' ? 'Cancelling review…' : 'Publishing schedule change…');
 
@@ -170,7 +175,6 @@ function AssistantWorkspace({ ws, user, logout }) {
 
     if (!res.ok) {
       if (res.httpStatus === 401) {
-        await logout?.();
         return;
       }
       const err = res.data?.error ?? { code: 'service_unavailable', message: 'The request failed.' };
@@ -375,7 +379,7 @@ function AssistantWorkspace({ ws, user, logout }) {
                     localState={proposalStates[mergedConfirmation.confirmationId]}
                     onConfirm={cid => handleConfirmDecision(cid, 'approve')}
                     onCancel={cid => handleConfirmDecision(cid, 'cancel')}
-                    onCheckAgain={cid => handleConfirmDecision(cid, 'approve')}
+                    onCheckAgain={cid => handleConfirmDecision(cid, decisionsRef.current.get(cid))}
                     onEditSubmit={(cid, ctx) => submitTurn({
                       contextOverride: ctx,
                       supersedeConfirmationId: cid
@@ -425,8 +429,8 @@ export default function AssistantPage() {
           link: 'Open Public Info'
         }}
       >
-        {({ ws, user, logout }) => (
-          <AssistantWorkspace ws={ws} user={user} logout={logout} />
+        {({ ws, user, logout, expire }) => (
+          <AssistantWorkspace ws={ws} user={user} logout={logout} expire={expire} />
         )}
       </Gate>
     </>

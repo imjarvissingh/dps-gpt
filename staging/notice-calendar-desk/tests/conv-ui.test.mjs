@@ -224,13 +224,18 @@ test('proposal lifecycle, comparison, edit context, and prepare-again context wo
   assert.equal(expired.phase, 'expired');
   assert.equal(expired.canPrepareAgain, true);
 
-  const conflict = resolveProposalLifecycle(proposal, { errorCode: 'conflict' });
+  const conflict = resolveProposalLifecycle(proposal, { errorCode: 'conflict', errorMessage: 'The schedule changed since you reviewed it. Ask again.' });
   assert.equal(conflict.phase, 'conflict');
   assert.equal(conflict.canPrepareAgain, true);
+  assert.equal(resolveProposalLifecycle(proposal, { errorCode: 'conflict', errorMessage: 'That change was already published and cannot be cancelled here.' }).canPrepareAgain, false);
 
   const unknown = resolveProposalLifecycle(proposal, { errorCode: 'service_unavailable' });
   assert.equal(unknown.phase, 'unknown_outcome');
-  assert.equal(unknown.canCheckAgain, true);
+  assert.equal(unknown.canCheckAgain, false);
+  for (const originalDecision of ['approve', 'cancel']) {
+    assert.equal(resolveProposalLifecycle(proposal, { errorCode: 'service_unavailable', originalDecision }).canCheckAgain, true);
+  }
+  assert.equal(resolveProposalLifecycle(proposal, { errorCode: 'service_unavailable', originalDecision: 'publish' }).canCheckAgain, false);
 
   const editCtx = buildContextFromProposal(proposal, { start: '08:30', end: '15:30' });
   assert.equal(Object.hasOwn(editCtx.slots, 'campusId'), false);
