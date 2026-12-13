@@ -20,7 +20,7 @@ const accounts = Object.fromEntries(['maintenance','teacher','admin','vice','pri
 const signingKey = globalThis.__dpsOpsTestKey ??= randomBytes(32);
 const sign = body => createHmac('sha256', signingKey).update(body).digest('base64url');
 const FUNCTIONS = new Set(['dps_ops_session','dps_ops_read','dps_ops_prepare','dps_ops_confirm',
-  'dps_att_read','dps_att_write','dps_attm_read','dps_attm_write','dps_core_read','dps_core_write']);
+  'dps_att_read','dps_att_write','dps_attm_read','dps_attm_write','dps_core_read','dps_core_write','dps_conv_prepare','dps_conv_confirm']);
 // The one function an anonymous caller may reach, run as the database role `anon` with no identity.
 const ANON_FUNCTIONS = new Set();
 
