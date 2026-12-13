@@ -1,0 +1,1478 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "conv-api-1",
+  "version": "conv-api-1",
+  "title": "DPS-GPT conversational contracts, conv-api-1",
+  "errorCodes": {
+    "invalid_request": 400,
+    "unauthenticated": 401,
+    "forbidden": 403,
+    "origin_rejected": 403,
+    "not_found": 404,
+    "method_not_allowed": 405,
+    "conflict": 409,
+    "confirmation_expired": 410,
+    "validation_failed": 422,
+    "rate_limited": 429,
+    "inference_unavailable": 503,
+    "service_unavailable": 503
+  },
+  "$defs": {
+    "actionId": {
+      "type": "string",
+      "enum": [
+        "nav.open_workspace",
+        "att.my_schedule",
+        "att.department_schedule",
+        "att.schedule_history",
+        "att.publish_schedule_change"
+      ]
+    },
+    "slots": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "departmentId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "campusId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "start": {
+          "type": "string",
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+        },
+        "end": {
+          "type": "string",
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+        },
+        "effectiveFrom": {
+          "type": "string",
+          "format": "date"
+        },
+        "effectiveTo": {
+          "type": "string",
+          "format": "date"
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": []
+    },
+    "contextSlots": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "departmentId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "start": {
+          "type": "string",
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+        },
+        "end": {
+          "type": "string",
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+        },
+        "effectiveFrom": {
+          "type": "string",
+          "format": "date"
+        },
+        "effectiveTo": {
+          "type": "string",
+          "format": "date"
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": []
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/actionId"
+        },
+        "slots": {
+          "$ref": "#/$defs/contextSlots"
+        }
+      },
+      "required": [
+        "action",
+        "slots"
+      ]
+    },
+    "named": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "shift": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "type": "string",
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+        },
+        "end": {
+          "type": "string",
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+        },
+        "breakMinutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 240
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ]
+    },
+    "version": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "effectiveFrom": {
+          "type": "string",
+          "format": "date"
+        },
+        "effectiveTo": {
+          "type": "string",
+          "format": "date"
+        },
+        "weekdays": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          },
+          "maxItems": 7
+        },
+        "dayKind": {
+          "type": "string",
+          "enum": [
+            "work",
+            "off"
+          ]
+        },
+        "shifts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/shift"
+          },
+          "maxItems": 3
+        },
+        "graceLateMinutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 600
+        },
+        "earlyDepartureMinutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 600
+        },
+        "halfDayThresholdMinutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1440
+        },
+        "minWorkingMinutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1440
+        }
+      },
+      "required": [
+        "effectiveFrom",
+        "dayKind"
+      ]
+    },
+    "before": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "versionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "versionNo": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "effectiveFrom": {
+          "type": "string",
+          "format": "date"
+        },
+        "effectiveTo": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "weekdays": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 7
+              },
+              "maxItems": 7
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dayKind": {
+          "type": "string",
+          "enum": [
+            "work",
+            "off"
+          ]
+        },
+        "shifts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/shift"
+          },
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "versionId",
+        "versionNo",
+        "effectiveFrom",
+        "dayKind",
+        "shifts"
+      ]
+    },
+    "impact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "department": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "currentVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "currentFrom": {
+          "type": "string",
+          "format": "date"
+        },
+        "employeesAffected": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000,
+          "description": "Informative count; employee assignments may change before publication."
+        },
+        "individualOverrides": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "eventSchedules": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "holidaysInRange": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "recordedCalculations": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000000
+        },
+        "sameLevelConflict": {
+          "type": "boolean"
+        },
+        "reachesFinalizedMonth": {
+          "type": "boolean"
+        },
+        "startsAfterCurrent": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "department",
+        "currentVersion",
+        "employeesAffected",
+        "sameLevelConflict",
+        "reachesFinalizedMonth",
+        "startsAfterCurrent"
+      ]
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "campusId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "departmentId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "expectedVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "version": {
+          "$ref": "#/$defs/version"
+        }
+      },
+      "required": [
+        "campusId",
+        "departmentId",
+        "expectedVersion",
+        "version"
+      ]
+    },
+    "preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "before": {
+          "$ref": "#/$defs/before"
+        },
+        "impact": {
+          "$ref": "#/$defs/impact"
+        }
+      },
+      "required": [
+        "before",
+        "impact"
+      ]
+    },
+    "publishResult": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "proposalId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "schedule": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "versionId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "versionNo": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100000
+                }
+              },
+              "required": [
+                "id",
+                "version",
+                "versionId",
+                "versionNo"
+              ]
+            },
+            "recalculateFrom": {
+              "type": "string",
+              "format": "date"
+            },
+            "returnsToPrevious": {
+              "type": "boolean"
+            },
+            "replayed": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "proposalId",
+            "schedule",
+            "recalculateFrom",
+            "returnsToPrevious"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cancelled": {
+              "const": true
+            }
+          },
+          "required": [
+            "cancelled"
+          ]
+        }
+      ]
+    },
+    "confirmation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "confirmationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "action": {
+          "const": "att.publish_schedule_change"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "executed",
+            "cancelled",
+            "superseded",
+            "conflict",
+            "failed"
+          ]
+        },
+        "department": {
+          "$ref": "#/$defs/named"
+        },
+        "payload": {
+          "$ref": "#/$defs/payload"
+        },
+        "preview": {
+          "$ref": "#/$defs/preview"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "minLength": 20,
+          "maxLength": 40
+        },
+        "executedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "minLength": 20,
+              "maxLength": 40
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "result": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/publishResult"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "confirmationId",
+        "action",
+        "state",
+        "department",
+        "payload",
+        "preview",
+        "expiresAt"
+      ]
+    },
+    "myScheduleResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "resolved",
+            "no_schedule",
+            "conflict",
+            "not_assigned"
+          ]
+        },
+        "level": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "override",
+                "event",
+                "employee",
+                "department",
+                "default"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dayKind": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "work",
+                "off"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "shifts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/shift"
+          },
+          "maxItems": 3
+        },
+        "holiday": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                }
+              },
+              "required": [
+                "name"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "date",
+        "outcome",
+        "level",
+        "dayKind",
+        "shifts",
+        "holiday"
+      ]
+    },
+    "departmentScheduleResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "campus": {
+          "$ref": "#/$defs/named"
+        },
+        "today": {
+          "type": "string",
+          "format": "date"
+        },
+        "departments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "employeeCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "current": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/before"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "upcoming": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/before"
+                },
+                "maxItems": 20
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "current",
+              "upcoming"
+            ]
+          },
+          "maxItems": 50
+        }
+      },
+      "required": [
+        "campus",
+        "today",
+        "departments"
+      ]
+    },
+    "historyResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "department": {
+          "$ref": "#/$defs/named"
+        },
+        "versions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "versionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "versionNo": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000
+              },
+              "effectiveFrom": {
+                "type": "string",
+                "format": "date"
+              },
+              "effectiveTo": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "weekdays": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 7
+                    },
+                    "maxItems": 7
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "dayKind": {
+                "type": "string",
+                "enum": [
+                  "work",
+                  "off"
+                ]
+              },
+              "shifts": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/shift"
+                },
+                "maxItems": 3
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "minLength": 20,
+                "maxLength": 40
+              }
+            },
+            "required": [
+              "versionId",
+              "versionNo",
+              "effectiveFrom",
+              "dayKind",
+              "shifts",
+              "createdAt"
+            ]
+          },
+          "maxItems": 50
+        }
+      },
+      "required": [
+        "department",
+        "versions"
+      ]
+    },
+    "navResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "href": {
+          "type": "string",
+          "enum": [
+            "/chat",
+            "/attendance",
+            "/hr-attendance",
+            "/admin",
+            "/leadership"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        }
+      },
+      "required": [
+        "href",
+        "label"
+      ]
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "href": {
+          "type": "string",
+          "pattern": "^/[a-z-]+$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        }
+      },
+      "required": [
+        "href",
+        "label"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "recordType": {
+          "type": "string",
+          "enum": [
+            "schedule_version"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "minLength": 20,
+              "maxLength": 40
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "recordType",
+        "id"
+      ]
+    },
+    "inference": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "deterministic",
+            "model",
+            "test"
+          ]
+        },
+        "modelId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "mode",
+        "modelId"
+      ]
+    },
+    "errorBody": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "invalid_request",
+            "unauthenticated",
+            "forbidden",
+            "origin_rejected",
+            "not_found",
+            "method_not_allowed",
+            "conflict",
+            "confirmation_expired",
+            "validation_failed",
+            "rate_limited",
+            "inference_unavailable",
+            "service_unavailable"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "maxItems": 20
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ]
+    },
+    "conversation-request": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "\\S"
+        },
+        "clientRequestId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "conversationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "context": {
+          "$ref": "#/$defs/context"
+        }
+      },
+      "required": [
+        "clientRequestId"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "message"
+          ]
+        },
+        {
+          "required": [
+            "context"
+          ]
+        }
+      ]
+    },
+    "intent-proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "proposed_action",
+            "clarification",
+            "unsupported",
+            "refused"
+          ]
+        },
+        "action": {
+          "$ref": "#/$defs/actionId"
+        },
+        "slots": {
+          "$ref": "#/$defs/slots"
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "maxItems": 8
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "conversation-response": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "conversationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "messageId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "clarification_required",
+            "awaiting_confirmation",
+            "completed"
+          ]
+        },
+        "assistantMessage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "actionProposal": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "action": {
+                  "$ref": "#/$defs/actionId"
+                },
+                "input": {
+                  "$ref": "#/$defs/slots"
+                }
+              },
+              "required": [
+                "action",
+                "input"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "confirmation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/confirmation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "result": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/myScheduleResult"
+                },
+                {
+                  "$ref": "#/$defs/departmentScheduleResult"
+                },
+                {
+                  "$ref": "#/$defs/historyResult"
+                },
+                {
+                  "$ref": "#/$defs/navResult"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/link"
+          },
+          "maxItems": 4
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          },
+          "maxItems": 50
+        },
+        "context": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/context"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "inference": {
+          "$ref": "#/$defs/inference"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/errorBody"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "conversationId",
+        "messageId",
+        "status",
+        "assistantMessage",
+        "actionProposal",
+        "confirmation",
+        "result",
+        "links",
+        "sources",
+        "context",
+        "inference",
+        "error"
+      ]
+    },
+    "clarification-response": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "conversationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "messageId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "const": "clarification_required"
+        },
+        "assistantMessage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "actionProposal": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "action": {
+                  "$ref": "#/$defs/actionId"
+                },
+                "input": {
+                  "$ref": "#/$defs/slots"
+                }
+              },
+              "required": [
+                "action",
+                "input"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "confirmation": {
+          "type": "null"
+        },
+        "result": {
+          "type": "null"
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/link"
+          },
+          "maxItems": 4
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          },
+          "maxItems": 50
+        },
+        "context": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/context"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "inference": {
+          "$ref": "#/$defs/inference"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/errorBody"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "conversationId",
+        "messageId",
+        "status",
+        "assistantMessage",
+        "actionProposal",
+        "confirmation",
+        "result",
+        "links",
+        "sources",
+        "context",
+        "inference",
+        "error"
+      ]
+    },
+    "readonly-result": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "conversationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "messageId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "const": "completed"
+        },
+        "assistantMessage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "actionProposal": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "action": {
+                  "$ref": "#/$defs/actionId"
+                },
+                "input": {
+                  "$ref": "#/$defs/slots"
+                }
+              },
+              "required": [
+                "action",
+                "input"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "confirmation": {
+          "type": "null"
+        },
+        "result": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/myScheduleResult"
+                },
+                {
+                  "$ref": "#/$defs/departmentScheduleResult"
+                },
+                {
+                  "$ref": "#/$defs/historyResult"
+                },
+                {
+                  "$ref": "#/$defs/navResult"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/link"
+          },
+          "maxItems": 4
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          },
+          "maxItems": 50
+        },
+        "context": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/context"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "inference": {
+          "$ref": "#/$defs/inference"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/errorBody"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "conversationId",
+        "messageId",
+        "status",
+        "assistantMessage",
+        "actionProposal",
+        "confirmation",
+        "result",
+        "links",
+        "sources",
+        "context",
+        "inference",
+        "error"
+      ]
+    },
+    "configuration-preview": {
+      "$ref": "#/$defs/confirmation"
+    },
+    "confirmation-request": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "confirmationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "approve",
+            "cancel"
+          ]
+        }
+      },
+      "required": [
+        "confirmationId",
+        "decision"
+      ]
+    },
+    "confirmation-response": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "completed"
+        },
+        "confirmation": {
+          "$ref": "#/$defs/confirmation"
+        },
+        "result": {
+          "$ref": "#/$defs/publishResult"
+        }
+      },
+      "required": [
+        "status",
+        "confirmation",
+        "result"
+      ]
+    },
+    "error-envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "failed"
+        },
+        "error": {
+          "$ref": "#/$defs/errorBody"
+        }
+      },
+      "required": [
+        "status",
+        "error"
+      ]
+    },
+    "workspace-navigation": {
+      "$ref": "#/$defs/navResult"
+    },
+    "capability-metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/actionId"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "labelHi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "examples": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "maxItems": 4
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "read",
+            "write"
+          ]
+        },
+        "riskClass": {
+          "type": "string",
+          "enum": [
+            "A0",
+            "A3"
+          ]
+        },
+        "needsHint": {
+          "type": "string",
+          "enum": [
+            "any",
+            "employee",
+            "schedule.read",
+            "schedule.write"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "examples",
+        "kind",
+        "riskClass",
+        "needsHint"
+      ]
+    }
+  }
+}

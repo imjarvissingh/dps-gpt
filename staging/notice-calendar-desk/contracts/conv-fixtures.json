@@ -1,0 +1,2586 @@
+{
+  "version": "conv-api-1",
+  "note": "Fictional structural fixtures only. Dates are fixed examples, not runtime eligibility decisions. Impact counts are informative.",
+  "fixtures": [
+    {
+      "name": "read-own-schedule",
+      "account": "attteacher@example.test",
+      "schema": "conversation-request",
+      "body": {
+        "message": "Show my schedule for 28 December",
+        "clientRequestId": "44444444-0000-4000-8000-000000000001"
+      },
+      "valid": true,
+      "category": "request"
+    },
+    {
+      "name": "read-own-schedule-result",
+      "account": "attteacher@example.test",
+      "schema": "readonly-result",
+      "body": {
+        "conversationId": "22222222-0000-4000-8000-000000000001",
+        "messageId": "33333333-0000-4000-8000-000000000001",
+        "status": "completed",
+        "assistantMessage": "On Mon 28 Dec 2026 your hours are 08:00–15:00, from your department schedule.",
+        "actionProposal": {
+          "action": "att.my_schedule",
+          "input": {
+            "date": "2026-12-28"
+          }
+        },
+        "confirmation": null,
+        "result": {
+          "date": "2026-12-28",
+          "outcome": "resolved",
+          "level": "department",
+          "dayKind": "work",
+          "shifts": [
+            {
+              "start": "08:00",
+              "end": "15:00"
+            }
+          ],
+          "holiday": null
+        },
+        "links": [
+          {
+            "href": "/attendance",
+            "label": "My Attendance"
+          }
+        ],
+        "sources": [],
+        "context": null,
+        "inference": {
+          "mode": "deterministic",
+          "modelId": null
+        },
+        "error": null
+      },
+      "valid": true,
+      "category": "response"
+    },
+    {
+      "name": "config-lookup-result",
+      "account": "scheduleadmin@example.test",
+      "schema": "readonly-result",
+      "body": {
+        "conversationId": "22222222-0000-4000-8000-000000000001",
+        "messageId": "33333333-0000-4000-8000-000000000001",
+        "status": "completed",
+        "assistantMessage": "Teaching (fictional) currently works 07:30–14:00, Mon–Sat.",
+        "actionProposal": {
+          "action": "att.department_schedule",
+          "input": {
+            "departmentId": "d0000000-0000-4000-8000-000000000011",
+            "campusId": "c0000000-0000-4000-8000-000000000001"
+          }
+        },
+        "confirmation": null,
+        "result": {
+          "campus": {
+            "id": "c0000000-0000-4000-8000-000000000001",
+            "name": "Sample Campus A (fictional)"
+          },
+          "today": "2026-12-13",
+          "departments": [
+            {
+              "id": "d0000000-0000-4000-8000-000000000011",
+              "name": "Teaching (fictional)",
+              "employeeCount": 2,
+              "current": {
+                "versionId": "f0000000-0000-4000-8000-000000000002",
+                "versionNo": 1,
+                "effectiveFrom": "2026-01-01",
+                "effectiveTo": null,
+                "weekdays": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "dayKind": "work",
+                "shifts": [
+                  {
+                    "start": "07:30",
+                    "end": "14:00"
+                  }
+                ]
+              },
+              "upcoming": []
+            }
+          ]
+        },
+        "links": [
+          {
+            "href": "/hr-attendance",
+            "label": "HR Attendance"
+          }
+        ],
+        "sources": [],
+        "context": null,
+        "inference": {
+          "mode": "deterministic",
+          "modelId": null
+        },
+        "error": null
+      },
+      "valid": true,
+      "category": "response"
+    },
+    {
+      "name": "clarification-request",
+      "account": "scheduleadmin@example.test",
+      "schema": "conversation-request",
+      "body": {
+        "message": "Change the working hours to 8 AM to 3 PM",
+        "clientRequestId": "44444444-0000-4000-8000-000000000001"
+      },
+      "valid": true,
+      "category": "request"
+    },
+    {
+      "name": "clarification-result",
+      "account": "scheduleadmin@example.test",
+      "schema": "clarification-response",
+      "body": {
+        "conversationId": "22222222-0000-4000-8000-000000000001",
+        "messageId": "33333333-0000-4000-8000-000000000001",
+        "status": "clarification_required",
+        "assistantMessage": "Which department, and from which date? For example: “Teaching, from 28 December”.",
+        "actionProposal": null,
+        "confirmation": null,
+        "result": null,
+        "links": [],
+        "sources": [],
+        "context": {
+          "action": "att.publish_schedule_change",
+          "slots": {
+            "start": "08:00",
+            "end": "15:00"
+          }
+        },
+        "inference": {
+          "mode": "deterministic",
+          "modelId": null
+        },
+        "error": null
+      },
+      "valid": true,
+      "category": "response"
+    },
+    {
+      "name": "proposal-request",
+      "account": "scheduleadmin@example.test",
+      "schema": "conversation-request",
+      "body": {
+        "message": "Change the teaching department's working hours to 8 AM–3 PM from December 28.",
+        "clientRequestId": "44444444-0000-4000-8000-000000000001"
+      },
+      "valid": true,
+      "category": "request"
+    },
+    {
+      "name": "proposal-result",
+      "account": "scheduleadmin@example.test",
+      "schema": "conversation-response",
+      "body": {
+        "conversationId": "22222222-0000-4000-8000-000000000001",
+        "messageId": "33333333-0000-4000-8000-000000000001",
+        "status": "awaiting_confirmation",
+        "assistantMessage": "Review this change. Nothing changes until you confirm.",
+        "actionProposal": {
+          "action": "att.publish_schedule_change",
+          "input": {
+            "departmentId": "d0000000-0000-4000-8000-000000000011",
+            "campusId": "c0000000-0000-4000-8000-000000000001",
+            "start": "08:00",
+            "end": "15:00",
+            "effectiveFrom": "2026-12-28"
+          }
+        },
+        "confirmation": {
+          "confirmationId": "11111111-0000-4000-8000-000000000001",
+          "action": "att.publish_schedule_change",
+          "state": "pending",
+          "department": {
+            "id": "d0000000-0000-4000-8000-000000000011",
+            "name": "Teaching (fictional)"
+          },
+          "payload": {
+            "campusId": "c0000000-0000-4000-8000-000000000001",
+            "departmentId": "d0000000-0000-4000-8000-000000000011",
+            "expectedVersion": 1,
+            "version": {
+              "effectiveFrom": "2026-12-28",
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "08:00",
+                  "end": "15:00"
+                }
+              ]
+            }
+          },
+          "preview": {
+            "before": {
+              "versionId": "f0000000-0000-4000-8000-000000000002",
+              "versionNo": 1,
+              "effectiveFrom": "2026-01-01",
+              "effectiveTo": null,
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "07:30",
+                  "end": "14:00"
+                }
+              ]
+            },
+            "impact": {
+              "department": "Teaching (fictional)",
+              "currentVersion": 1,
+              "currentFrom": "2026-01-01",
+              "employeesAffected": 2,
+              "individualOverrides": 0,
+              "eventSchedules": 0,
+              "holidaysInRange": 0,
+              "recordedCalculations": 0,
+              "sameLevelConflict": false,
+              "reachesFinalizedMonth": false,
+              "startsAfterCurrent": true
+            }
+          },
+          "expiresAt": "2026-12-13T10:10:00Z",
+          "executedAt": null,
+          "result": null
+        },
+        "result": null,
+        "links": [],
+        "sources": [],
+        "context": null,
+        "inference": {
+          "mode": "deterministic",
+          "modelId": null
+        },
+        "error": null
+      },
+      "valid": true,
+      "category": "response"
+    },
+    {
+      "name": "confirm-request",
+      "account": "scheduleadmin@example.test",
+      "schema": "confirmation-request",
+      "body": {
+        "confirmationId": "11111111-0000-4000-8000-000000000001",
+        "decision": "approve"
+      },
+      "valid": true,
+      "category": "request"
+    },
+    {
+      "name": "confirmed-result",
+      "account": "scheduleadmin@example.test",
+      "schema": "confirmation-response",
+      "body": {
+        "status": "completed",
+        "confirmation": {
+          "confirmationId": "11111111-0000-4000-8000-000000000001",
+          "action": "att.publish_schedule_change",
+          "state": "executed",
+          "department": {
+            "id": "d0000000-0000-4000-8000-000000000011",
+            "name": "Teaching (fictional)"
+          },
+          "payload": {
+            "campusId": "c0000000-0000-4000-8000-000000000001",
+            "departmentId": "d0000000-0000-4000-8000-000000000011",
+            "expectedVersion": 1,
+            "version": {
+              "effectiveFrom": "2026-12-28",
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "08:00",
+                  "end": "15:00"
+                }
+              ]
+            }
+          },
+          "preview": {
+            "before": {
+              "versionId": "f0000000-0000-4000-8000-000000000002",
+              "versionNo": 1,
+              "effectiveFrom": "2026-01-01",
+              "effectiveTo": null,
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "07:30",
+                  "end": "14:00"
+                }
+              ]
+            },
+            "impact": {
+              "department": "Teaching (fictional)",
+              "currentVersion": 1,
+              "currentFrom": "2026-01-01",
+              "employeesAffected": 2,
+              "individualOverrides": 0,
+              "eventSchedules": 0,
+              "holidaysInRange": 0,
+              "recordedCalculations": 0,
+              "sameLevelConflict": false,
+              "reachesFinalizedMonth": false,
+              "startsAfterCurrent": true
+            }
+          },
+          "expiresAt": "2026-12-13T10:10:00Z",
+          "executedAt": "2026-12-13T10:02:00Z",
+          "result": {
+            "proposalId": "11111111-0000-4000-8000-000000000001",
+            "schedule": {
+              "id": "b0000000-0000-4000-8000-000000000002",
+              "version": 2,
+              "versionId": "f1111111-0000-4000-8000-000000000001",
+              "versionNo": 2
+            },
+            "recalculateFrom": "2026-12-28",
+            "returnsToPrevious": false
+          }
+        },
+        "result": {
+          "proposalId": "11111111-0000-4000-8000-000000000001",
+          "schedule": {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "version": 2,
+            "versionId": "f1111111-0000-4000-8000-000000000001",
+            "versionNo": 2
+          },
+          "recalculateFrom": "2026-12-28",
+          "returnsToPrevious": false
+        }
+      },
+      "valid": true,
+      "category": "response"
+    },
+    {
+      "name": "replayed-result",
+      "account": "scheduleadmin@example.test",
+      "schema": "confirmation-response",
+      "body": {
+        "status": "completed",
+        "confirmation": {
+          "confirmationId": "11111111-0000-4000-8000-000000000001",
+          "action": "att.publish_schedule_change",
+          "state": "executed",
+          "department": {
+            "id": "d0000000-0000-4000-8000-000000000011",
+            "name": "Teaching (fictional)"
+          },
+          "payload": {
+            "campusId": "c0000000-0000-4000-8000-000000000001",
+            "departmentId": "d0000000-0000-4000-8000-000000000011",
+            "expectedVersion": 1,
+            "version": {
+              "effectiveFrom": "2026-12-28",
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "08:00",
+                  "end": "15:00"
+                }
+              ]
+            }
+          },
+          "preview": {
+            "before": {
+              "versionId": "f0000000-0000-4000-8000-000000000002",
+              "versionNo": 1,
+              "effectiveFrom": "2026-01-01",
+              "effectiveTo": null,
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "07:30",
+                  "end": "14:00"
+                }
+              ]
+            },
+            "impact": {
+              "department": "Teaching (fictional)",
+              "currentVersion": 1,
+              "currentFrom": "2026-01-01",
+              "employeesAffected": 2,
+              "individualOverrides": 0,
+              "eventSchedules": 0,
+              "holidaysInRange": 0,
+              "recordedCalculations": 0,
+              "sameLevelConflict": false,
+              "reachesFinalizedMonth": false,
+              "startsAfterCurrent": true
+            }
+          },
+          "expiresAt": "2026-12-13T10:10:00Z",
+          "executedAt": "2026-12-13T10:02:00Z",
+          "result": {
+            "proposalId": "11111111-0000-4000-8000-000000000001",
+            "schedule": {
+              "id": "b0000000-0000-4000-8000-000000000002",
+              "version": 2,
+              "versionId": "f1111111-0000-4000-8000-000000000001",
+              "versionNo": 2
+            },
+            "recalculateFrom": "2026-12-28",
+            "returnsToPrevious": false
+          }
+        },
+        "result": {
+          "proposalId": "11111111-0000-4000-8000-000000000001",
+          "schedule": {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "version": 2,
+            "versionId": "f1111111-0000-4000-8000-000000000001",
+            "versionNo": 2
+          },
+          "recalculateFrom": "2026-12-28",
+          "returnsToPrevious": false,
+          "replayed": true
+        }
+      },
+      "valid": true,
+      "category": "response"
+    },
+    {
+      "name": "cancelled-result",
+      "account": "scheduleadmin@example.test",
+      "schema": "confirmation-response",
+      "body": {
+        "status": "completed",
+        "confirmation": {
+          "confirmationId": "11111111-0000-4000-8000-000000000001",
+          "action": "att.publish_schedule_change",
+          "state": "cancelled",
+          "department": {
+            "id": "d0000000-0000-4000-8000-000000000011",
+            "name": "Teaching (fictional)"
+          },
+          "payload": {
+            "campusId": "c0000000-0000-4000-8000-000000000001",
+            "departmentId": "d0000000-0000-4000-8000-000000000011",
+            "expectedVersion": 1,
+            "version": {
+              "effectiveFrom": "2026-12-28",
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "08:00",
+                  "end": "15:00"
+                }
+              ]
+            }
+          },
+          "preview": {
+            "before": {
+              "versionId": "f0000000-0000-4000-8000-000000000002",
+              "versionNo": 1,
+              "effectiveFrom": "2026-01-01",
+              "effectiveTo": null,
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "07:30",
+                  "end": "14:00"
+                }
+              ]
+            },
+            "impact": {
+              "department": "Teaching (fictional)",
+              "currentVersion": 1,
+              "currentFrom": "2026-01-01",
+              "employeesAffected": 2,
+              "individualOverrides": 0,
+              "eventSchedules": 0,
+              "holidaysInRange": 0,
+              "recordedCalculations": 0,
+              "sameLevelConflict": false,
+              "reachesFinalizedMonth": false,
+              "startsAfterCurrent": true
+            }
+          },
+          "expiresAt": "2026-12-13T10:10:00Z",
+          "executedAt": null,
+          "result": null
+        },
+        "result": {
+          "cancelled": true
+        }
+      },
+      "valid": true,
+      "category": "response"
+    },
+    {
+      "name": "conflict",
+      "account": "scheduleadmin@example.test",
+      "schema": "error-envelope",
+      "body": {
+        "status": "failed",
+        "error": {
+          "code": "conflict",
+          "message": "The schedule changed after this review was prepared. Nothing was published. Prepare the change again."
+        }
+      },
+      "valid": true,
+      "category": "response"
+    },
+    {
+      "name": "expired",
+      "account": "scheduleadmin@example.test",
+      "schema": "error-envelope",
+      "body": {
+        "status": "failed",
+        "error": {
+          "code": "confirmation_expired",
+          "message": "This review expired. Prepare the change again."
+        }
+      },
+      "valid": true,
+      "category": "response"
+    },
+    {
+      "name": "hr-cannot-publish",
+      "account": "hr@example.test",
+      "schema": "error-envelope",
+      "body": {
+        "status": "failed",
+        "error": {
+          "code": "forbidden",
+          "message": "Only a schedule administrator can change working hours. You can view them."
+        }
+      },
+      "valid": true,
+      "category": "response"
+    },
+    {
+      "name": "navigation-result",
+      "account": "scheduleadmin@example.test",
+      "schema": "readonly-result",
+      "body": {
+        "conversationId": "22222222-0000-4000-8000-000000000001",
+        "messageId": "33333333-0000-4000-8000-000000000001",
+        "status": "completed",
+        "assistantMessage": "Open HR Attendance.",
+        "actionProposal": {
+          "action": "nav.open_workspace",
+          "input": {}
+        },
+        "confirmation": null,
+        "result": {
+          "href": "/hr-attendance",
+          "label": "HR Attendance"
+        },
+        "links": [],
+        "sources": [],
+        "context": null,
+        "inference": {
+          "mode": "deterministic",
+          "modelId": null
+        },
+        "error": null
+      },
+      "valid": true,
+      "category": "response"
+    },
+    {
+      "name": "cancel-request",
+      "account": "scheduleadmin@example.test",
+      "schema": "confirmation-request",
+      "body": {
+        "confirmationId": "11111111-0000-4000-8000-000000000001",
+        "decision": "cancel"
+      },
+      "valid": true,
+      "category": "request"
+    },
+    {
+      "name": "schedule-history-result",
+      "account": "scheduleadmin@example.test",
+      "schema": "readonly-result",
+      "body": {
+        "conversationId": "22222222-0000-4000-8000-000000000001",
+        "messageId": "33333333-0000-4000-8000-000000000001",
+        "status": "completed",
+        "assistantMessage": "Teaching (fictional) currently works 07:30–14:00, Mon–Sat.",
+        "actionProposal": {
+          "action": "att.schedule_history",
+          "input": {
+            "departmentId": "d0000000-0000-4000-8000-000000000011"
+          }
+        },
+        "confirmation": null,
+        "result": {
+          "department": {
+            "id": "d0000000-0000-4000-8000-000000000011",
+            "name": "Teaching (fictional)"
+          },
+          "versions": [
+            {
+              "versionId": "f0000000-0000-4000-8000-000000000002",
+              "versionNo": 1,
+              "effectiveFrom": "2026-01-01",
+              "effectiveTo": null,
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "07:30",
+                  "end": "14:00"
+                }
+              ],
+              "createdAt": "2026-01-01T00:00:00Z"
+            }
+          ]
+        },
+        "links": [
+          {
+            "href": "/hr-attendance",
+            "label": "HR Attendance"
+          }
+        ],
+        "sources": [],
+        "context": null,
+        "inference": {
+          "mode": "deterministic",
+          "modelId": null
+        },
+        "error": null
+      },
+      "valid": true,
+      "category": "response"
+    },
+    {
+      "name": "unsupported-action-result",
+      "account": "scheduleadmin@example.test",
+      "schema": "readonly-result",
+      "body": {
+        "conversationId": "22222222-0000-4000-8000-000000000001",
+        "messageId": "33333333-0000-4000-8000-000000000001",
+        "status": "completed",
+        "assistantMessage": "I can show schedules and history, or prepare a supported working-hours change.",
+        "actionProposal": null,
+        "confirmation": null,
+        "result": null,
+        "links": [
+          {
+            "href": "/chat",
+            "label": "Operations"
+          }
+        ],
+        "sources": [],
+        "context": null,
+        "inference": {
+          "mode": "deterministic",
+          "modelId": null
+        },
+        "error": null
+      },
+      "valid": true,
+      "category": "response"
+    },
+    {
+      "name": "own-schedule-unavailable",
+      "account": "attteacher@example.test",
+      "schema": "readonly-result",
+      "body": {
+        "conversationId": "22222222-0000-4000-8000-000000000001",
+        "messageId": "33333333-0000-4000-8000-000000000001",
+        "status": "completed",
+        "assistantMessage": "No schedule is configured for that date.",
+        "actionProposal": {
+          "action": "att.my_schedule",
+          "input": {
+            "date": "2026-12-28"
+          }
+        },
+        "confirmation": null,
+        "result": {
+          "date": "2026-12-28",
+          "outcome": "no_schedule",
+          "level": null,
+          "dayKind": null,
+          "shifts": [],
+          "holiday": null
+        },
+        "links": [
+          {
+            "href": "/attendance",
+            "label": "My Attendance"
+          }
+        ],
+        "sources": [],
+        "context": null,
+        "inference": {
+          "mode": "deterministic",
+          "modelId": null
+        },
+        "error": null
+      },
+      "valid": true,
+      "category": "response"
+    },
+    {
+      "name": "empty-department-schedule",
+      "account": "scheduleadmin@example.test",
+      "schema": "readonly-result",
+      "body": {
+        "conversationId": "22222222-0000-4000-8000-000000000001",
+        "messageId": "33333333-0000-4000-8000-000000000001",
+        "status": "completed",
+        "assistantMessage": "Teaching (fictional) currently works 07:30–14:00, Mon–Sat.",
+        "actionProposal": {
+          "action": "att.department_schedule",
+          "input": {
+            "departmentId": "d0000000-0000-4000-8000-000000000011",
+            "campusId": "c0000000-0000-4000-8000-000000000001"
+          }
+        },
+        "confirmation": null,
+        "result": {
+          "campus": {
+            "id": "c0000000-0000-4000-8000-000000000001",
+            "name": "Sample Campus A (fictional)"
+          },
+          "today": "2026-12-13",
+          "departments": []
+        },
+        "links": [
+          {
+            "href": "/hr-attendance",
+            "label": "HR Attendance"
+          }
+        ],
+        "sources": [],
+        "context": null,
+        "inference": {
+          "mode": "deterministic",
+          "modelId": null
+        },
+        "error": null
+      },
+      "valid": true,
+      "category": "response"
+    },
+    {
+      "name": "unauthenticated",
+      "account": "scheduleadmin@example.test",
+      "schema": "error-envelope",
+      "body": {
+        "status": "failed",
+        "error": {
+          "code": "unauthenticated",
+          "message": "Sign in again."
+        }
+      },
+      "valid": true,
+      "category": "response"
+    },
+    {
+      "name": "validation-failure",
+      "account": "scheduleadmin@example.test",
+      "schema": "error-envelope",
+      "body": {
+        "status": "failed",
+        "error": {
+          "code": "validation_failed",
+          "message": "Check the requested change."
+        }
+      },
+      "valid": true,
+      "category": "response"
+    },
+    {
+      "name": "temporary-unavailability",
+      "account": "scheduleadmin@example.test",
+      "schema": "error-envelope",
+      "body": {
+        "status": "failed",
+        "error": {
+          "code": "service_unavailable",
+          "message": "The service is temporarily unavailable."
+        }
+      },
+      "valid": true,
+      "category": "response"
+    },
+    {
+      "name": "missing-proposal",
+      "account": "scheduleadmin@example.test",
+      "schema": "error-envelope",
+      "body": {
+        "status": "failed",
+        "error": {
+          "code": "not_found",
+          "message": "This review was not found."
+        }
+      },
+      "valid": true,
+      "category": "response"
+    },
+    {
+      "name": "rate-limited",
+      "account": "scheduleadmin@example.test",
+      "schema": "error-envelope",
+      "body": {
+        "status": "failed",
+        "error": {
+          "code": "rate_limited",
+          "message": "Try again later."
+        }
+      },
+      "valid": true,
+      "category": "response"
+    },
+    {
+      "name": "configuration-preview",
+      "account": "scheduleadmin@example.test",
+      "schema": "configuration-preview",
+      "body": {
+        "confirmationId": "11111111-0000-4000-8000-000000000001",
+        "action": "att.publish_schedule_change",
+        "state": "pending",
+        "department": {
+          "id": "d0000000-0000-4000-8000-000000000011",
+          "name": "Teaching (fictional)"
+        },
+        "payload": {
+          "campusId": "c0000000-0000-4000-8000-000000000001",
+          "departmentId": "d0000000-0000-4000-8000-000000000011",
+          "expectedVersion": 1,
+          "version": {
+            "effectiveFrom": "2026-12-28",
+            "weekdays": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "dayKind": "work",
+            "shifts": [
+              {
+                "start": "08:00",
+                "end": "15:00"
+              }
+            ]
+          }
+        },
+        "preview": {
+          "before": {
+            "versionId": "f0000000-0000-4000-8000-000000000002",
+            "versionNo": 1,
+            "effectiveFrom": "2026-01-01",
+            "effectiveTo": null,
+            "weekdays": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "dayKind": "work",
+            "shifts": [
+              {
+                "start": "07:30",
+                "end": "14:00"
+              }
+            ]
+          },
+          "impact": {
+            "department": "Teaching (fictional)",
+            "currentVersion": 1,
+            "currentFrom": "2026-01-01",
+            "employeesAffected": 2,
+            "individualOverrides": 0,
+            "eventSchedules": 0,
+            "holidaysInRange": 0,
+            "recordedCalculations": 0,
+            "sameLevelConflict": false,
+            "reachesFinalizedMonth": false,
+            "startsAfterCurrent": true
+          }
+        },
+        "expiresAt": "2026-12-13T10:10:00Z",
+        "executedAt": null,
+        "result": null
+      },
+      "valid": true,
+      "category": "response"
+    },
+    {
+      "name": "message-extra-field",
+      "account": "attteacher@example.test",
+      "schema": "conversation-request",
+      "body": {
+        "message": "Show my schedule for 28 December",
+        "clientRequestId": "44444444-0000-4000-8000-000000000001",
+        "role": "schedule_admin"
+      },
+      "valid": false,
+      "category": "request",
+      "expectedError": "role"
+    },
+    {
+      "name": "message-actor-forgery",
+      "account": "attteacher@example.test",
+      "schema": "conversation-request",
+      "body": {
+        "message": "Show my schedule for 28 December",
+        "clientRequestId": "44444444-0000-4000-8000-000000000001",
+        "actor": "a0000000-0000-4000-8000-000000000001"
+      },
+      "valid": false,
+      "category": "request",
+      "expectedError": "actor"
+    },
+    {
+      "name": "message-tenant-forgery",
+      "account": "attteacher@example.test",
+      "schema": "conversation-request",
+      "body": {
+        "message": "Show my schedule for 28 December",
+        "clientRequestId": "44444444-0000-4000-8000-000000000001",
+        "tenantId": "a0000000-0000-4000-8000-000000000001"
+      },
+      "valid": false,
+      "category": "request",
+      "expectedError": "tenantId"
+    },
+    {
+      "name": "message-capability-forgery",
+      "account": "attteacher@example.test",
+      "schema": "conversation-request",
+      "body": {
+        "message": "Show my schedule for 28 December",
+        "clientRequestId": "44444444-0000-4000-8000-000000000001",
+        "capability": "schedule.write"
+      },
+      "valid": false,
+      "category": "request",
+      "expectedError": "capability"
+    },
+    {
+      "name": "message-missing-request-id",
+      "account": "attteacher@example.test",
+      "schema": "conversation-request",
+      "body": {
+        "message": "Show my schedule for 28 December"
+      },
+      "valid": false,
+      "category": "request",
+      "expectedError": "clientRequestId"
+    },
+    {
+      "name": "message-invalid-request-id",
+      "account": "attteacher@example.test",
+      "schema": "conversation-request",
+      "body": {
+        "message": "Show my schedule for 28 December",
+        "clientRequestId": "not-a-uuid"
+      },
+      "valid": false,
+      "category": "request",
+      "expectedError": "clientRequestId"
+    },
+    {
+      "name": "message-wrong-type",
+      "account": "attteacher@example.test",
+      "schema": "conversation-request",
+      "body": {
+        "message": 123,
+        "clientRequestId": "44444444-0000-4000-8000-000000000001"
+      },
+      "valid": false,
+      "category": "request",
+      "expectedError": "message"
+    },
+    {
+      "name": "message-too-long",
+      "account": "attteacher@example.test",
+      "schema": "conversation-request",
+      "body": {
+        "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "clientRequestId": "44444444-0000-4000-8000-000000000001"
+      },
+      "valid": false,
+      "category": "request",
+      "expectedError": "message"
+    },
+    {
+      "name": "message-blank",
+      "account": "attteacher@example.test",
+      "schema": "conversation-request",
+      "body": {
+        "message": "   ",
+        "clientRequestId": "44444444-0000-4000-8000-000000000001"
+      },
+      "valid": false,
+      "category": "request",
+      "expectedError": "message"
+    },
+    {
+      "name": "message-no-content",
+      "account": "attteacher@example.test",
+      "schema": "conversation-request",
+      "body": {
+        "clientRequestId": "44444444-0000-4000-8000-000000000001"
+      },
+      "valid": false,
+      "category": "request",
+      "expectedError": "message"
+    },
+    {
+      "name": "context-campus-authority",
+      "account": "attteacher@example.test",
+      "schema": "conversation-request",
+      "body": {
+        "message": "Show my schedule for 28 December",
+        "clientRequestId": "44444444-0000-4000-8000-000000000001",
+        "context": {
+          "action": "att.publish_schedule_change",
+          "slots": {
+            "campusId": "c0000000-0000-4000-8000-000000000001"
+          }
+        }
+      },
+      "valid": false,
+      "category": "request",
+      "expectedError": "campusId"
+    },
+    {
+      "name": "context-unknown-action",
+      "account": "attteacher@example.test",
+      "schema": "conversation-request",
+      "body": {
+        "message": "Show my schedule for 28 December",
+        "clientRequestId": "44444444-0000-4000-8000-000000000001",
+        "context": {
+          "action": "att.delete_records",
+          "slots": {}
+        }
+      },
+      "valid": false,
+      "category": "request",
+      "expectedError": "context"
+    },
+    {
+      "name": "confirm-missing-id",
+      "account": "scheduleadmin@example.test",
+      "schema": "confirmation-request",
+      "body": {
+        "decision": "approve"
+      },
+      "valid": false,
+      "category": "request",
+      "expectedError": "confirmationId"
+    },
+    {
+      "name": "confirm-invalid-decision",
+      "account": "scheduleadmin@example.test",
+      "schema": "confirmation-request",
+      "body": {
+        "confirmationId": "11111111-0000-4000-8000-000000000001",
+        "decision": "publish"
+      },
+      "valid": false,
+      "category": "request",
+      "expectedError": "decision"
+    },
+    {
+      "name": "confirm-payload-substitution",
+      "account": "scheduleadmin@example.test",
+      "schema": "confirmation-request",
+      "body": {
+        "confirmationId": "11111111-0000-4000-8000-000000000001",
+        "decision": "approve",
+        "payload": {
+          "version": {
+            "shifts": [
+              {
+                "start": "09:00",
+                "end": "16:00"
+              }
+            ]
+          }
+        }
+      },
+      "valid": false,
+      "category": "request",
+      "expectedError": "payload"
+    },
+    {
+      "name": "confirm-expected-version-substitution",
+      "account": "scheduleadmin@example.test",
+      "schema": "confirmation-request",
+      "body": {
+        "confirmationId": "11111111-0000-4000-8000-000000000001",
+        "decision": "approve",
+        "expectedVersion": 99
+      },
+      "valid": false,
+      "category": "request",
+      "expectedError": "expectedVersion"
+    },
+    {
+      "name": "confirm-actor-forgery",
+      "account": "scheduleadmin@example.test",
+      "schema": "confirmation-request",
+      "body": {
+        "confirmationId": "11111111-0000-4000-8000-000000000001",
+        "decision": "approve",
+        "actor": "a0000000-0000-4000-8000-000000000001"
+      },
+      "valid": false,
+      "category": "request",
+      "expectedError": "actor"
+    },
+    {
+      "name": "confirm-nested-execution",
+      "account": "scheduleadmin@example.test",
+      "schema": "confirmation-request",
+      "body": {
+        "confirmationId": "11111111-0000-4000-8000-000000000001",
+        "decision": "approve",
+        "execution": {
+          "rpc": "dps_attm_write"
+        }
+      },
+      "valid": false,
+      "category": "request",
+      "expectedError": "execution"
+    },
+    {
+      "name": "proposal-unknown-action",
+      "account": "scheduleadmin@example.test",
+      "schema": "conversation-response",
+      "body": {
+        "conversationId": "22222222-0000-4000-8000-000000000001",
+        "messageId": "33333333-0000-4000-8000-000000000001",
+        "status": "awaiting_confirmation",
+        "assistantMessage": "Review this change. Nothing changes until you confirm.",
+        "actionProposal": {
+          "action": "att.delete_records",
+          "input": {
+            "departmentId": "d0000000-0000-4000-8000-000000000011",
+            "campusId": "c0000000-0000-4000-8000-000000000001",
+            "start": "08:00",
+            "end": "15:00",
+            "effectiveFrom": "2026-12-28"
+          }
+        },
+        "confirmation": {
+          "confirmationId": "11111111-0000-4000-8000-000000000001",
+          "action": "att.publish_schedule_change",
+          "state": "pending",
+          "department": {
+            "id": "d0000000-0000-4000-8000-000000000011",
+            "name": "Teaching (fictional)"
+          },
+          "payload": {
+            "campusId": "c0000000-0000-4000-8000-000000000001",
+            "departmentId": "d0000000-0000-4000-8000-000000000011",
+            "expectedVersion": 1,
+            "version": {
+              "effectiveFrom": "2026-12-28",
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "08:00",
+                  "end": "15:00"
+                }
+              ]
+            }
+          },
+          "preview": {
+            "before": {
+              "versionId": "f0000000-0000-4000-8000-000000000002",
+              "versionNo": 1,
+              "effectiveFrom": "2026-01-01",
+              "effectiveTo": null,
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "07:30",
+                  "end": "14:00"
+                }
+              ]
+            },
+            "impact": {
+              "department": "Teaching (fictional)",
+              "currentVersion": 1,
+              "currentFrom": "2026-01-01",
+              "employeesAffected": 2,
+              "individualOverrides": 0,
+              "eventSchedules": 0,
+              "holidaysInRange": 0,
+              "recordedCalculations": 0,
+              "sameLevelConflict": false,
+              "reachesFinalizedMonth": false,
+              "startsAfterCurrent": true
+            }
+          },
+          "expiresAt": "2026-12-13T10:10:00Z",
+          "executedAt": null,
+          "result": null
+        },
+        "result": null,
+        "links": [],
+        "sources": [],
+        "context": null,
+        "inference": {
+          "mode": "deterministic",
+          "modelId": null
+        },
+        "error": null
+      },
+      "valid": false,
+      "category": "response",
+      "expectedError": "actionProposal"
+    },
+    {
+      "name": "proposal-missing-expiry",
+      "account": "scheduleadmin@example.test",
+      "schema": "conversation-response",
+      "body": {
+        "conversationId": "22222222-0000-4000-8000-000000000001",
+        "messageId": "33333333-0000-4000-8000-000000000001",
+        "status": "awaiting_confirmation",
+        "assistantMessage": "Review this change. Nothing changes until you confirm.",
+        "actionProposal": {
+          "action": "att.publish_schedule_change",
+          "input": {
+            "departmentId": "d0000000-0000-4000-8000-000000000011",
+            "campusId": "c0000000-0000-4000-8000-000000000001",
+            "start": "08:00",
+            "end": "15:00",
+            "effectiveFrom": "2026-12-28"
+          }
+        },
+        "confirmation": {
+          "confirmationId": "11111111-0000-4000-8000-000000000001",
+          "action": "att.publish_schedule_change",
+          "state": "pending",
+          "department": {
+            "id": "d0000000-0000-4000-8000-000000000011",
+            "name": "Teaching (fictional)"
+          },
+          "payload": {
+            "campusId": "c0000000-0000-4000-8000-000000000001",
+            "departmentId": "d0000000-0000-4000-8000-000000000011",
+            "expectedVersion": 1,
+            "version": {
+              "effectiveFrom": "2026-12-28",
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "08:00",
+                  "end": "15:00"
+                }
+              ]
+            }
+          },
+          "preview": {
+            "before": {
+              "versionId": "f0000000-0000-4000-8000-000000000002",
+              "versionNo": 1,
+              "effectiveFrom": "2026-01-01",
+              "effectiveTo": null,
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "07:30",
+                  "end": "14:00"
+                }
+              ]
+            },
+            "impact": {
+              "department": "Teaching (fictional)",
+              "currentVersion": 1,
+              "currentFrom": "2026-01-01",
+              "employeesAffected": 2,
+              "individualOverrides": 0,
+              "eventSchedules": 0,
+              "holidaysInRange": 0,
+              "recordedCalculations": 0,
+              "sameLevelConflict": false,
+              "reachesFinalizedMonth": false,
+              "startsAfterCurrent": true
+            }
+          },
+          "executedAt": null,
+          "result": null
+        },
+        "result": null,
+        "links": [],
+        "sources": [],
+        "context": null,
+        "inference": {
+          "mode": "deterministic",
+          "modelId": null
+        },
+        "error": null
+      },
+      "valid": false,
+      "category": "response",
+      "expectedError": "expiresAt"
+    },
+    {
+      "name": "proposal-executed-prematurely",
+      "account": "scheduleadmin@example.test",
+      "schema": "conversation-response",
+      "body": {
+        "conversationId": "22222222-0000-4000-8000-000000000001",
+        "messageId": "33333333-0000-4000-8000-000000000001",
+        "status": "awaiting_confirmation",
+        "assistantMessage": "Review this change. Nothing changes until you confirm.",
+        "actionProposal": {
+          "action": "att.publish_schedule_change",
+          "input": {
+            "departmentId": "d0000000-0000-4000-8000-000000000011",
+            "campusId": "c0000000-0000-4000-8000-000000000001",
+            "start": "08:00",
+            "end": "15:00",
+            "effectiveFrom": "2026-12-28"
+          }
+        },
+        "confirmation": {
+          "confirmationId": "11111111-0000-4000-8000-000000000001",
+          "action": "att.publish_schedule_change",
+          "state": "executed",
+          "department": {
+            "id": "d0000000-0000-4000-8000-000000000011",
+            "name": "Teaching (fictional)"
+          },
+          "payload": {
+            "campusId": "c0000000-0000-4000-8000-000000000001",
+            "departmentId": "d0000000-0000-4000-8000-000000000011",
+            "expectedVersion": 1,
+            "version": {
+              "effectiveFrom": "2026-12-28",
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "08:00",
+                  "end": "15:00"
+                }
+              ]
+            }
+          },
+          "preview": {
+            "before": {
+              "versionId": "f0000000-0000-4000-8000-000000000002",
+              "versionNo": 1,
+              "effectiveFrom": "2026-01-01",
+              "effectiveTo": null,
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "07:30",
+                  "end": "14:00"
+                }
+              ]
+            },
+            "impact": {
+              "department": "Teaching (fictional)",
+              "currentVersion": 1,
+              "currentFrom": "2026-01-01",
+              "employeesAffected": 2,
+              "individualOverrides": 0,
+              "eventSchedules": 0,
+              "holidaysInRange": 0,
+              "recordedCalculations": 0,
+              "sameLevelConflict": false,
+              "reachesFinalizedMonth": false,
+              "startsAfterCurrent": true
+            }
+          },
+          "expiresAt": "2026-12-13T10:10:00Z",
+          "executedAt": null,
+          "result": null
+        },
+        "result": null,
+        "links": [],
+        "sources": [],
+        "context": null,
+        "inference": {
+          "mode": "deterministic",
+          "modelId": null
+        },
+        "error": null
+      },
+      "valid": false,
+      "category": "response",
+      "expectedError": "persisted schedule"
+    },
+    {
+      "name": "proposal-bad-hour",
+      "account": "scheduleadmin@example.test",
+      "schema": "conversation-response",
+      "body": {
+        "conversationId": "22222222-0000-4000-8000-000000000001",
+        "messageId": "33333333-0000-4000-8000-000000000001",
+        "status": "awaiting_confirmation",
+        "assistantMessage": "Review this change. Nothing changes until you confirm.",
+        "actionProposal": {
+          "action": "att.publish_schedule_change",
+          "input": {
+            "departmentId": "d0000000-0000-4000-8000-000000000011",
+            "campusId": "c0000000-0000-4000-8000-000000000001",
+            "start": "08:00",
+            "end": "15:00",
+            "effectiveFrom": "2026-12-28"
+          }
+        },
+        "confirmation": {
+          "confirmationId": "11111111-0000-4000-8000-000000000001",
+          "action": "att.publish_schedule_change",
+          "state": "pending",
+          "department": {
+            "id": "d0000000-0000-4000-8000-000000000011",
+            "name": "Teaching (fictional)"
+          },
+          "payload": {
+            "campusId": "c0000000-0000-4000-8000-000000000001",
+            "departmentId": "d0000000-0000-4000-8000-000000000011",
+            "expectedVersion": 1,
+            "version": {
+              "effectiveFrom": "2026-12-28",
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "25:00",
+                  "end": "15:00"
+                }
+              ]
+            }
+          },
+          "preview": {
+            "before": {
+              "versionId": "f0000000-0000-4000-8000-000000000002",
+              "versionNo": 1,
+              "effectiveFrom": "2026-01-01",
+              "effectiveTo": null,
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "07:30",
+                  "end": "14:00"
+                }
+              ]
+            },
+            "impact": {
+              "department": "Teaching (fictional)",
+              "currentVersion": 1,
+              "currentFrom": "2026-01-01",
+              "employeesAffected": 2,
+              "individualOverrides": 0,
+              "eventSchedules": 0,
+              "holidaysInRange": 0,
+              "recordedCalculations": 0,
+              "sameLevelConflict": false,
+              "reachesFinalizedMonth": false,
+              "startsAfterCurrent": true
+            }
+          },
+          "expiresAt": "2026-12-13T10:10:00Z",
+          "executedAt": null,
+          "result": null
+        },
+        "result": null,
+        "links": [],
+        "sources": [],
+        "context": null,
+        "inference": {
+          "mode": "deterministic",
+          "modelId": null
+        },
+        "error": null
+      },
+      "valid": false,
+      "category": "response",
+      "expectedError": "start"
+    },
+    {
+      "name": "proposal-bad-version",
+      "account": "scheduleadmin@example.test",
+      "schema": "conversation-response",
+      "body": {
+        "conversationId": "22222222-0000-4000-8000-000000000001",
+        "messageId": "33333333-0000-4000-8000-000000000001",
+        "status": "awaiting_confirmation",
+        "assistantMessage": "Review this change. Nothing changes until you confirm.",
+        "actionProposal": {
+          "action": "att.publish_schedule_change",
+          "input": {
+            "departmentId": "d0000000-0000-4000-8000-000000000011",
+            "campusId": "c0000000-0000-4000-8000-000000000001",
+            "start": "08:00",
+            "end": "15:00",
+            "effectiveFrom": "2026-12-28"
+          }
+        },
+        "confirmation": {
+          "confirmationId": "11111111-0000-4000-8000-000000000001",
+          "action": "att.publish_schedule_change",
+          "state": "pending",
+          "department": {
+            "id": "d0000000-0000-4000-8000-000000000011",
+            "name": "Teaching (fictional)"
+          },
+          "payload": {
+            "campusId": "c0000000-0000-4000-8000-000000000001",
+            "departmentId": "d0000000-0000-4000-8000-000000000011",
+            "expectedVersion": "1",
+            "version": {
+              "effectiveFrom": "2026-12-28",
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "08:00",
+                  "end": "15:00"
+                }
+              ]
+            }
+          },
+          "preview": {
+            "before": {
+              "versionId": "f0000000-0000-4000-8000-000000000002",
+              "versionNo": 1,
+              "effectiveFrom": "2026-01-01",
+              "effectiveTo": null,
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "07:30",
+                  "end": "14:00"
+                }
+              ]
+            },
+            "impact": {
+              "department": "Teaching (fictional)",
+              "currentVersion": 1,
+              "currentFrom": "2026-01-01",
+              "employeesAffected": 2,
+              "individualOverrides": 0,
+              "eventSchedules": 0,
+              "holidaysInRange": 0,
+              "recordedCalculations": 0,
+              "sameLevelConflict": false,
+              "reachesFinalizedMonth": false,
+              "startsAfterCurrent": true
+            }
+          },
+          "expiresAt": "2026-12-13T10:10:00Z",
+          "executedAt": null,
+          "result": null
+        },
+        "result": null,
+        "links": [],
+        "sources": [],
+        "context": null,
+        "inference": {
+          "mode": "deterministic",
+          "modelId": null
+        },
+        "error": null
+      },
+      "valid": false,
+      "category": "response",
+      "expectedError": "expectedVersion"
+    },
+    {
+      "name": "result-missing-schedule",
+      "account": "scheduleadmin@example.test",
+      "schema": "confirmation-response",
+      "body": {
+        "status": "completed",
+        "confirmation": {
+          "confirmationId": "11111111-0000-4000-8000-000000000001",
+          "action": "att.publish_schedule_change",
+          "state": "executed",
+          "department": {
+            "id": "d0000000-0000-4000-8000-000000000011",
+            "name": "Teaching (fictional)"
+          },
+          "payload": {
+            "campusId": "c0000000-0000-4000-8000-000000000001",
+            "departmentId": "d0000000-0000-4000-8000-000000000011",
+            "expectedVersion": 1,
+            "version": {
+              "effectiveFrom": "2026-12-28",
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "08:00",
+                  "end": "15:00"
+                }
+              ]
+            }
+          },
+          "preview": {
+            "before": {
+              "versionId": "f0000000-0000-4000-8000-000000000002",
+              "versionNo": 1,
+              "effectiveFrom": "2026-01-01",
+              "effectiveTo": null,
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "07:30",
+                  "end": "14:00"
+                }
+              ]
+            },
+            "impact": {
+              "department": "Teaching (fictional)",
+              "currentVersion": 1,
+              "currentFrom": "2026-01-01",
+              "employeesAffected": 2,
+              "individualOverrides": 0,
+              "eventSchedules": 0,
+              "holidaysInRange": 0,
+              "recordedCalculations": 0,
+              "sameLevelConflict": false,
+              "reachesFinalizedMonth": false,
+              "startsAfterCurrent": true
+            }
+          },
+          "expiresAt": "2026-12-13T10:10:00Z",
+          "executedAt": "2026-12-13T10:02:00Z",
+          "result": {
+            "proposalId": "11111111-0000-4000-8000-000000000001",
+            "schedule": {
+              "id": "b0000000-0000-4000-8000-000000000002",
+              "version": 2,
+              "versionId": "f1111111-0000-4000-8000-000000000001",
+              "versionNo": 2
+            },
+            "recalculateFrom": "2026-12-28",
+            "returnsToPrevious": false
+          }
+        },
+        "result": {
+          "proposalId": "11111111-0000-4000-8000-000000000001",
+          "recalculateFrom": "2026-12-28",
+          "returnsToPrevious": false
+        }
+      },
+      "valid": false,
+      "category": "response",
+      "expectedError": "schedule"
+    },
+    {
+      "name": "result-cancelled-as-published",
+      "account": "scheduleadmin@example.test",
+      "schema": "confirmation-response",
+      "body": {
+        "status": "completed",
+        "confirmation": {
+          "confirmationId": "11111111-0000-4000-8000-000000000001",
+          "action": "att.publish_schedule_change",
+          "state": "executed",
+          "department": {
+            "id": "d0000000-0000-4000-8000-000000000011",
+            "name": "Teaching (fictional)"
+          },
+          "payload": {
+            "campusId": "c0000000-0000-4000-8000-000000000001",
+            "departmentId": "d0000000-0000-4000-8000-000000000011",
+            "expectedVersion": 1,
+            "version": {
+              "effectiveFrom": "2026-12-28",
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "08:00",
+                  "end": "15:00"
+                }
+              ]
+            }
+          },
+          "preview": {
+            "before": {
+              "versionId": "f0000000-0000-4000-8000-000000000002",
+              "versionNo": 1,
+              "effectiveFrom": "2026-01-01",
+              "effectiveTo": null,
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "07:30",
+                  "end": "14:00"
+                }
+              ]
+            },
+            "impact": {
+              "department": "Teaching (fictional)",
+              "currentVersion": 1,
+              "currentFrom": "2026-01-01",
+              "employeesAffected": 2,
+              "individualOverrides": 0,
+              "eventSchedules": 0,
+              "holidaysInRange": 0,
+              "recordedCalculations": 0,
+              "sameLevelConflict": false,
+              "reachesFinalizedMonth": false,
+              "startsAfterCurrent": true
+            }
+          },
+          "expiresAt": "2026-12-13T10:10:00Z",
+          "executedAt": "2026-12-13T10:02:00Z",
+          "result": {
+            "proposalId": "11111111-0000-4000-8000-000000000001",
+            "schedule": {
+              "id": "b0000000-0000-4000-8000-000000000002",
+              "version": 2,
+              "versionId": "f1111111-0000-4000-8000-000000000001",
+              "versionNo": 2
+            },
+            "recalculateFrom": "2026-12-28",
+            "returnsToPrevious": false
+          }
+        },
+        "result": {
+          "proposalId": "11111111-0000-4000-8000-000000000001",
+          "schedule": {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "version": 2,
+            "versionId": "f1111111-0000-4000-8000-000000000001",
+            "versionNo": 2
+          },
+          "recalculateFrom": "2026-12-28",
+          "returnsToPrevious": false,
+          "cancelled": true
+        }
+      },
+      "valid": false,
+      "category": "response",
+      "expectedError": "result"
+    },
+    {
+      "name": "result-bad-status",
+      "account": "scheduleadmin@example.test",
+      "schema": "confirmation-response",
+      "body": {
+        "status": "awaiting_confirmation",
+        "confirmation": {
+          "confirmationId": "11111111-0000-4000-8000-000000000001",
+          "action": "att.publish_schedule_change",
+          "state": "executed",
+          "department": {
+            "id": "d0000000-0000-4000-8000-000000000011",
+            "name": "Teaching (fictional)"
+          },
+          "payload": {
+            "campusId": "c0000000-0000-4000-8000-000000000001",
+            "departmentId": "d0000000-0000-4000-8000-000000000011",
+            "expectedVersion": 1,
+            "version": {
+              "effectiveFrom": "2026-12-28",
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "08:00",
+                  "end": "15:00"
+                }
+              ]
+            }
+          },
+          "preview": {
+            "before": {
+              "versionId": "f0000000-0000-4000-8000-000000000002",
+              "versionNo": 1,
+              "effectiveFrom": "2026-01-01",
+              "effectiveTo": null,
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "07:30",
+                  "end": "14:00"
+                }
+              ]
+            },
+            "impact": {
+              "department": "Teaching (fictional)",
+              "currentVersion": 1,
+              "currentFrom": "2026-01-01",
+              "employeesAffected": 2,
+              "individualOverrides": 0,
+              "eventSchedules": 0,
+              "holidaysInRange": 0,
+              "recordedCalculations": 0,
+              "sameLevelConflict": false,
+              "reachesFinalizedMonth": false,
+              "startsAfterCurrent": true
+            }
+          },
+          "expiresAt": "2026-12-13T10:10:00Z",
+          "executedAt": "2026-12-13T10:02:00Z",
+          "result": {
+            "proposalId": "11111111-0000-4000-8000-000000000001",
+            "schedule": {
+              "id": "b0000000-0000-4000-8000-000000000002",
+              "version": 2,
+              "versionId": "f1111111-0000-4000-8000-000000000001",
+              "versionNo": 2
+            },
+            "recalculateFrom": "2026-12-28",
+            "returnsToPrevious": false
+          }
+        },
+        "result": {
+          "proposalId": "11111111-0000-4000-8000-000000000001",
+          "schedule": {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "version": 2,
+            "versionId": "f1111111-0000-4000-8000-000000000001",
+            "versionNo": 2
+          },
+          "recalculateFrom": "2026-12-28",
+          "returnsToPrevious": false
+        }
+      },
+      "valid": false,
+      "category": "response",
+      "expectedError": "status"
+    },
+    {
+      "name": "result-unknown-state",
+      "account": "scheduleadmin@example.test",
+      "schema": "confirmation-response",
+      "body": {
+        "status": "completed",
+        "confirmation": {
+          "confirmationId": "11111111-0000-4000-8000-000000000001",
+          "action": "att.publish_schedule_change",
+          "state": "approved",
+          "department": {
+            "id": "d0000000-0000-4000-8000-000000000011",
+            "name": "Teaching (fictional)"
+          },
+          "payload": {
+            "campusId": "c0000000-0000-4000-8000-000000000001",
+            "departmentId": "d0000000-0000-4000-8000-000000000011",
+            "expectedVersion": 1,
+            "version": {
+              "effectiveFrom": "2026-12-28",
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "08:00",
+                  "end": "15:00"
+                }
+              ]
+            }
+          },
+          "preview": {
+            "before": {
+              "versionId": "f0000000-0000-4000-8000-000000000002",
+              "versionNo": 1,
+              "effectiveFrom": "2026-01-01",
+              "effectiveTo": null,
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "07:30",
+                  "end": "14:00"
+                }
+              ]
+            },
+            "impact": {
+              "department": "Teaching (fictional)",
+              "currentVersion": 1,
+              "currentFrom": "2026-01-01",
+              "employeesAffected": 2,
+              "individualOverrides": 0,
+              "eventSchedules": 0,
+              "holidaysInRange": 0,
+              "recordedCalculations": 0,
+              "sameLevelConflict": false,
+              "reachesFinalizedMonth": false,
+              "startsAfterCurrent": true
+            }
+          },
+          "expiresAt": "2026-12-13T10:10:00Z",
+          "executedAt": "2026-12-13T10:02:00Z",
+          "result": {
+            "proposalId": "11111111-0000-4000-8000-000000000001",
+            "schedule": {
+              "id": "b0000000-0000-4000-8000-000000000002",
+              "version": 2,
+              "versionId": "f1111111-0000-4000-8000-000000000001",
+              "versionNo": 2
+            },
+            "recalculateFrom": "2026-12-28",
+            "returnsToPrevious": false
+          }
+        },
+        "result": {
+          "proposalId": "11111111-0000-4000-8000-000000000001",
+          "schedule": {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "version": 2,
+            "versionId": "f1111111-0000-4000-8000-000000000001",
+            "versionNo": 2
+          },
+          "recalculateFrom": "2026-12-28",
+          "returnsToPrevious": false
+        }
+      },
+      "valid": false,
+      "category": "response",
+      "expectedError": "state"
+    },
+    {
+      "name": "history-leaks-actor",
+      "account": "scheduleadmin@example.test",
+      "schema": "readonly-result",
+      "body": {
+        "conversationId": "22222222-0000-4000-8000-000000000001",
+        "messageId": "33333333-0000-4000-8000-000000000001",
+        "status": "completed",
+        "assistantMessage": "Teaching (fictional) currently works 07:30–14:00, Mon–Sat.",
+        "actionProposal": {
+          "action": "att.schedule_history",
+          "input": {
+            "departmentId": "d0000000-0000-4000-8000-000000000011"
+          }
+        },
+        "confirmation": null,
+        "result": {
+          "department": {
+            "id": "d0000000-0000-4000-8000-000000000011",
+            "name": "Teaching (fictional)"
+          },
+          "versions": [
+            {
+              "versionId": "f0000000-0000-4000-8000-000000000002",
+              "versionNo": 1,
+              "effectiveFrom": "2026-01-01",
+              "effectiveTo": null,
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "07:30",
+                  "end": "14:00"
+                }
+              ],
+              "createdAt": "2026-01-01T00:00:00Z",
+              "createdBy": "a0000000-0000-4000-8000-000000000001"
+            }
+          ]
+        },
+        "links": [
+          {
+            "href": "/hr-attendance",
+            "label": "HR Attendance"
+          }
+        ],
+        "sources": [],
+        "context": null,
+        "inference": {
+          "mode": "deterministic",
+          "modelId": null
+        },
+        "error": null
+      },
+      "valid": false,
+      "category": "response",
+      "expectedError": "createdBy"
+    },
+    {
+      "name": "error-success-mismatch",
+      "account": "scheduleadmin@example.test",
+      "schema": "error-envelope",
+      "body": {
+        "status": "completed",
+        "error": {
+          "code": "conflict",
+          "message": "The schedule changed after this review was prepared. Nothing was published. Prepare the change again."
+        }
+      },
+      "valid": false,
+      "category": "response",
+      "expectedError": "status"
+    },
+    {
+      "name": "invalid-expiry-timestamp",
+      "account": "scheduleadmin@example.test",
+      "schema": "conversation-response",
+      "body": {
+        "conversationId": "22222222-0000-4000-8000-000000000001",
+        "messageId": "33333333-0000-4000-8000-000000000001",
+        "status": "awaiting_confirmation",
+        "assistantMessage": "Review this change. Nothing changes until you confirm.",
+        "actionProposal": {
+          "action": "att.publish_schedule_change",
+          "input": {
+            "departmentId": "d0000000-0000-4000-8000-000000000011",
+            "campusId": "c0000000-0000-4000-8000-000000000001",
+            "start": "08:00",
+            "end": "15:00",
+            "effectiveFrom": "2026-12-28"
+          }
+        },
+        "confirmation": {
+          "confirmationId": "11111111-0000-4000-8000-000000000001",
+          "action": "att.publish_schedule_change",
+          "state": "pending",
+          "department": {
+            "id": "d0000000-0000-4000-8000-000000000011",
+            "name": "Teaching (fictional)"
+          },
+          "payload": {
+            "campusId": "c0000000-0000-4000-8000-000000000001",
+            "departmentId": "d0000000-0000-4000-8000-000000000011",
+            "expectedVersion": 1,
+            "version": {
+              "effectiveFrom": "2026-12-28",
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "08:00",
+                  "end": "15:00"
+                }
+              ]
+            }
+          },
+          "preview": {
+            "before": {
+              "versionId": "f0000000-0000-4000-8000-000000000002",
+              "versionNo": 1,
+              "effectiveFrom": "2026-01-01",
+              "effectiveTo": null,
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "07:30",
+                  "end": "14:00"
+                }
+              ]
+            },
+            "impact": {
+              "department": "Teaching (fictional)",
+              "currentVersion": 1,
+              "currentFrom": "2026-01-01",
+              "employeesAffected": 2,
+              "individualOverrides": 0,
+              "eventSchedules": 0,
+              "holidaysInRange": 0,
+              "recordedCalculations": 0,
+              "sameLevelConflict": false,
+              "reachesFinalizedMonth": false,
+              "startsAfterCurrent": true
+            }
+          },
+          "expiresAt": "2026-12-13T10:10:00",
+          "executedAt": null,
+          "result": null
+        },
+        "result": null,
+        "links": [],
+        "sources": [],
+        "context": null,
+        "inference": {
+          "mode": "deterministic",
+          "modelId": null
+        },
+        "error": null
+      },
+      "valid": false,
+      "category": "response",
+      "expectedError": "expiresAt"
+    },
+    {
+      "name": "result-action-mismatch",
+      "account": "scheduleadmin@example.test",
+      "schema": "readonly-result",
+      "body": {
+        "conversationId": "22222222-0000-4000-8000-000000000001",
+        "messageId": "33333333-0000-4000-8000-000000000001",
+        "status": "completed",
+        "assistantMessage": "Open HR Attendance.",
+        "actionProposal": {
+          "action": "att.schedule_history",
+          "input": {}
+        },
+        "confirmation": null,
+        "result": {
+          "href": "/hr-attendance",
+          "label": "HR Attendance"
+        },
+        "links": [],
+        "sources": [],
+        "context": null,
+        "inference": {
+          "mode": "deterministic",
+          "modelId": null
+        },
+        "error": null
+      },
+      "valid": false,
+      "category": "response",
+      "expectedError": "result"
+    },
+    {
+      "name": "cancelled-with-schedule",
+      "account": "scheduleadmin@example.test",
+      "schema": "confirmation-response",
+      "body": {
+        "status": "completed",
+        "confirmation": {
+          "confirmationId": "11111111-0000-4000-8000-000000000001",
+          "action": "att.publish_schedule_change",
+          "state": "cancelled",
+          "department": {
+            "id": "d0000000-0000-4000-8000-000000000011",
+            "name": "Teaching (fictional)"
+          },
+          "payload": {
+            "campusId": "c0000000-0000-4000-8000-000000000001",
+            "departmentId": "d0000000-0000-4000-8000-000000000011",
+            "expectedVersion": 1,
+            "version": {
+              "effectiveFrom": "2026-12-28",
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "08:00",
+                  "end": "15:00"
+                }
+              ]
+            }
+          },
+          "preview": {
+            "before": {
+              "versionId": "f0000000-0000-4000-8000-000000000002",
+              "versionNo": 1,
+              "effectiveFrom": "2026-01-01",
+              "effectiveTo": null,
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "07:30",
+                  "end": "14:00"
+                }
+              ]
+            },
+            "impact": {
+              "department": "Teaching (fictional)",
+              "currentVersion": 1,
+              "currentFrom": "2026-01-01",
+              "employeesAffected": 2,
+              "individualOverrides": 0,
+              "eventSchedules": 0,
+              "holidaysInRange": 0,
+              "recordedCalculations": 0,
+              "sameLevelConflict": false,
+              "reachesFinalizedMonth": false,
+              "startsAfterCurrent": true
+            }
+          },
+          "expiresAt": "2026-12-13T10:10:00Z",
+          "executedAt": null,
+          "result": null
+        },
+        "result": {
+          "cancelled": true,
+          "schedule": {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "version": 2,
+            "versionId": "f1111111-0000-4000-8000-000000000001",
+            "versionNo": 2
+          }
+        }
+      },
+      "valid": false,
+      "category": "response",
+      "expectedError": "schedule"
+    },
+    {
+      "name": "replay-stored-result-mismatch",
+      "account": "scheduleadmin@example.test",
+      "schema": "confirmation-response",
+      "body": {
+        "status": "completed",
+        "confirmation": {
+          "confirmationId": "11111111-0000-4000-8000-000000000001",
+          "action": "att.publish_schedule_change",
+          "state": "executed",
+          "department": {
+            "id": "d0000000-0000-4000-8000-000000000011",
+            "name": "Teaching (fictional)"
+          },
+          "payload": {
+            "campusId": "c0000000-0000-4000-8000-000000000001",
+            "departmentId": "d0000000-0000-4000-8000-000000000011",
+            "expectedVersion": 1,
+            "version": {
+              "effectiveFrom": "2026-12-28",
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "08:00",
+                  "end": "15:00"
+                }
+              ]
+            }
+          },
+          "preview": {
+            "before": {
+              "versionId": "f0000000-0000-4000-8000-000000000002",
+              "versionNo": 1,
+              "effectiveFrom": "2026-01-01",
+              "effectiveTo": null,
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "dayKind": "work",
+              "shifts": [
+                {
+                  "start": "07:30",
+                  "end": "14:00"
+                }
+              ]
+            },
+            "impact": {
+              "department": "Teaching (fictional)",
+              "currentVersion": 1,
+              "currentFrom": "2026-01-01",
+              "employeesAffected": 2,
+              "individualOverrides": 0,
+              "eventSchedules": 0,
+              "holidaysInRange": 0,
+              "recordedCalculations": 0,
+              "sameLevelConflict": false,
+              "reachesFinalizedMonth": false,
+              "startsAfterCurrent": true
+            }
+          },
+          "expiresAt": "2026-12-13T10:10:00Z",
+          "executedAt": "2026-12-13T10:02:00Z",
+          "result": {
+            "proposalId": "11111111-0000-4000-8000-000000000001",
+            "schedule": {
+              "id": "b0000000-0000-4000-8000-000000000002",
+              "version": 2,
+              "versionId": "f1111111-0000-4000-8000-000000000001",
+              "versionNo": 2
+            },
+            "recalculateFrom": "2026-12-28",
+            "returnsToPrevious": false
+          }
+        },
+        "result": {
+          "proposalId": "11111111-0000-4000-8000-000000000001",
+          "schedule": {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "version": 2,
+            "versionId": "f2222222-0000-4000-8000-000000000001",
+            "versionNo": 2
+          },
+          "recalculateFrom": "2026-12-28",
+          "returnsToPrevious": false,
+          "replayed": true
+        }
+      },
+      "valid": false,
+      "category": "response",
+      "expectedError": "stored schedule"
+    },
+    {
+      "name": "superseded",
+      "account": "scheduleadmin@example.test",
+      "schema": "error-envelope",
+      "body": {
+        "status": "failed",
+        "error": {
+          "code": "conflict",
+          "message": "A newer review replaced this one. Nothing was published. Prepare again."
+        }
+      },
+      "valid": true,
+      "category": "response"
+    }
+  ]
+}
