@@ -202,7 +202,6 @@ try {
   await check('cancel-ambiguous-unsupported-and-role-denial', async () => {
     const ctx = await browser.newContext({ viewport:{ width:360, height:740 } });
     const page = await ctx.newPage();
-    observe(page, 'assistant-negative');
     await page.goto(`${base}/assistant`, { waitUntil:'networkidle' });
     await signIn(page, 'scheduleadmin');
     await page.waitForSelector('#chat-composer-input');
@@ -214,6 +213,13 @@ try {
     await page.waitForSelector('text=Cancelled');
     await axe(page);
     assert(Number(sql("select count(*) from dps_att.schedule_versions where definition_id=(select id from dps_att.schedule_definitions where department_id='d0000000-0000-4000-8000-000000000013')")) === versions, 'Cancellation published a schedule');
+    await page.fill('#chat-composer-input', 'Change support hours to 8 AM to 3 PM from December 28');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('button:has-text("Confirm and publish")');
+    sql("update dps_conv.proposals set expires_at=statement_timestamp()-interval '1 second' where state='pending' and department_id='d0000000-0000-4000-8000-000000000013'");
+    await page.getByRole('button', { name:/Confirm and publish/ }).last().click();
+    await page.waitForSelector('text=expired');
+    assert(Number(sql("select count(*) from dps_att.schedule_versions where definition_id=(select id from dps_att.schedule_definitions where department_id='d0000000-0000-4000-8000-000000000013')")) === versions, 'Expired proposal published a schedule');
     await page.fill('#chat-composer-input','Change Teaching and Support hours to 8 AM to 3 PM from December 28');
     await page.keyboard.press('Enter');
     await page.waitForSelector('h3:has-text("More details needed")');
