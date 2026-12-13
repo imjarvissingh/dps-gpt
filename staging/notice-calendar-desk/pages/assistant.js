@@ -49,7 +49,7 @@ function AssistantWorkspace({ ws, user, logout, expire }) {
   const clearConversation = useCallback(() => {
     epochRef.current += 1;
     inFlightConfirmRef.current.clear();
-    decisionsRef.current.clear();
+    decisionsRef.current = new Map();
     lastRetryRef.current = null;
     setConversationId(newRequestId());
     setMessages([]);
@@ -159,7 +159,7 @@ function AssistantWorkspace({ ws, user, logout, expire }) {
     if (!confirmationId || !['approve', 'cancel'].includes(decision) || inFlightConfirmRef.current.has(confirmationId)) return;
     const original = decisionsRef.current.get(confirmationId);
     if (original && original !== decision) return;
-    if (!original) decisionsRef.current.set(confirmationId, decision);
+    if (!original) decisionsRef.current = new Map([...decisionsRef.current, [confirmationId, decision]]);
     inFlightConfirmRef.current.add(confirmationId);
     const epoch = epochRef.current;
 
