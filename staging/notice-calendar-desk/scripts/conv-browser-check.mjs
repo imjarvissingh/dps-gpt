@@ -270,6 +270,8 @@ try {
   await check('N02-stale-proposal-after-structured-publication', async () => {
     const ctx = await browser.newContext({ viewport:{ width:1280, height:800 } });
     const page = await ctx.newPage();
+    const confirmStatuses = [];
+    page.on('response', r => { if (new URL(r.url()).pathname === '/api/conv/confirm') confirmStatuses.push(r.status()); });
     await page.goto(`${base}/assistant`);
     await signIn(page, 'scheduleadmin');
     await page.waitForSelector('#chat-composer-input');
@@ -291,15 +293,18 @@ try {
     assert(count() === before + 1, 'Direct workflow did not persist one version');
     await page.getByRole('button', { name:/Confirm and publish/ }).click();
     await page.getByText(/schedule changed since you reviewed it/i).first().waitFor();
+    assert(confirmStatuses.includes(409), 'Stale confirmation did not return HTTP 409');
     assert(count() === before + 1, 'Stale proposal published another version');
     assert(await page.getByRole('button', { name:'Prepare again' }).count() === 1, 'Stale review lacks fresh preparation action');
     await ctx.close();
-    return { before, after:count() };
+    return { before, after:count(), confirmStatuses };
   });
 
   await check('N03-cancellation-before-request-and-after-commit', async () => {
     const ctx = await browser.newContext({ viewport:{ width:1280, height:800 } });
     const page = await ctx.newPage();
+    const confirmStatuses = [];
+    page.on('response', r => { if (new URL(r.url()).pathname === '/api/conv/confirm') confirmStatuses.push(r.status()); });
     await page.goto(`${base}/assistant`);
     await signIn(page, 'scheduleadmin');
     await page.waitForSelector('#chat-composer-input');
@@ -331,6 +336,7 @@ try {
       if (afterCommit) {
         await page.getByText('Proposal closed — cancellation result unavailable').last().waitFor();
         await page.getByText(/That proposal is no longer open/).last().waitFor();
+        assert(confirmStatuses.includes(409), 'Closed cancellation did not return HTTP 409');
       } else {
         await page.waitForTimeout(150);
         await page.getByRole('button', { name:'Check cancellation status' }).last().waitFor();
@@ -361,7 +367,7 @@ try {
     assert(!cancelledIds.includes(approval[0].confirmationId), 'New proposal inherited a cancelled confirmation ID');
     assert(teachingCount() === teachingBefore + 1 && count() === before, 'Mixed-card decisions published the wrong schedule');
     await ctx.close();
-    return { before, after:count(), postCommitResponseLost:true, mixedCardApproval:{ before:teachingBefore, after:teachingCount() } };
+    return { before, after:count(), confirmStatuses, postCommitResponseLost:true, mixedCardApproval:{ before:teachingBefore, after:teachingCount() } };
   });
 
   await check('N03-approval-post-commit-response-loss', async () => {
@@ -398,6 +404,8 @@ try {
   await check('N01-forced-session-expiry-pending-proposal', async () => {
     const ctx = await browser.newContext({ viewport:{ width:1280, height:800 } });
     const page = await ctx.newPage();
+    const confirmStatuses = [];
+    page.on('response', r => { if (new URL(r.url()).pathname === '/api/conv/confirm') confirmStatuses.push(r.status()); });
     await page.goto(`${base}/assistant`);
     await signIn(page, 'scheduleadmin');
     await page.waitForSelector('#chat-composer-input');
@@ -408,13 +416,14 @@ try {
     sql("update dps_ops.sessions set expires_at=statement_timestamp() where uid='a0000000-0000-4000-8000-000000000013'");
     await page.getByRole('button', { name:/Confirm and publish/ }).last().click();
     await page.getByText('Your session ended. Please sign in again.').waitFor();
+    assert(confirmStatuses.includes(401), 'Expired session did not return HTTP 401');
     assert(await page.locator('#chat-composer-input').count() === 0, 'Private conversation remained after expiry');
     assert(Number(sql('select count(*) from dps_att.schedule_versions')) === before, 'Expired session published');
     await signIn(page, 'scheduleadmin');
     await page.waitForSelector('#chat-composer-input');
     assert(await page.getByRole('button', { name:/Confirm and publish/ }).count() === 0, 'Old proposal returned after sign-in');
     await ctx.close();
-    return { before, after:Number(sql('select count(*) from dps_att.schedule_versions')) };
+    return { before, after:Number(sql('select count(*) from dps_att.schedule_versions')), confirmStatuses };
   });
 
   await check('N04-keyboard-only-navigation-edit-and-confirm', async () => {
