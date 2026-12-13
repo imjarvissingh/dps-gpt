@@ -216,7 +216,9 @@ export function resolveProposalLifecycle(confirmation, local = {}) {
   if (state === 'conflict' || local.errorCode === 'conflict') {
     return {
       phase: 'conflict',
-      statusText: 'Review conflict — see the server response',
+      statusText: local.originalDecision === 'cancel' && /no longer open/i.test(local.errorMessage ?? '')
+        ? 'Proposal closed — cancellation result unavailable'
+        : 'Review conflict — see the server response',
       canEdit: false,
       canCancel: false,
       canConfirm: false,

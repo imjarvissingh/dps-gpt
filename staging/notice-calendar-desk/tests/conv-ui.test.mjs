@@ -228,6 +228,10 @@ test('proposal lifecycle, comparison, edit context, and prepare-again context wo
   assert.equal(conflict.phase, 'conflict');
   assert.equal(conflict.canPrepareAgain, true);
   assert.equal(resolveProposalLifecycle(proposal, { errorCode: 'conflict', errorMessage: 'That change was already published and cannot be cancelled here.' }).canPrepareAgain, false);
+  const closedCancel = resolveProposalLifecycle(proposal, { errorCode:'conflict', errorMessage:'That proposal is no longer open. Ask again.', originalDecision:'cancel' });
+  assert.equal(closedCancel.statusText, 'Proposal closed — cancellation result unavailable');
+  assert.equal(closedCancel.canPrepareAgain, false);
+  assert.equal(closedCancel.canCheckAgain, false);
 
   const unknown = resolveProposalLifecycle(proposal, { errorCode: 'service_unavailable' });
   assert.equal(unknown.phase, 'unknown_outcome');

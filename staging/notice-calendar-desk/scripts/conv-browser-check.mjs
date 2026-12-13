@@ -305,6 +305,7 @@ try {
     await page.waitForSelector('#chat-composer-input');
     const count = () => Number(sql("select count(*) from dps_att.schedule_versions where definition_id=(select id from dps_att.schedule_definitions where department_id='d0000000-0000-4000-8000-000000000013')"));
     const before = count();
+    const cancelledIds = [];
     const prepare = async () => {
       await page.locator('#chat-composer-input').fill('Change Support hours to 8 AM to 3 PM from 29 December');
       await page.keyboard.press('Enter');
@@ -315,24 +316,52 @@ try {
       const requests = [];
       await page.route('**/api/conv/confirm', async route => {
         requests.push(JSON.parse(route.request().postData()));
-        if (requests.length > 1) return route.continue();
-        if (afterCommit) {
+        if (afterCommit && requests.length === 1) {
           const response = await route.fetch();
           assert(response.status() === 200, 'Cancellation did not commit before response loss');
+          return route.abort('failed');
         }
-        return route.abort('failed');
+        if (!afterCommit && requests.length <= 2) return route.abort('failed');
+        return route.continue();
       });
       await page.getByRole('button', { name:'Cancel', exact:true }).last().click();
       await page.getByRole('button', { name:'Check cancellation status' }).last().waitFor();
       assert(count() === before, 'Cancellation network failure published a version');
       await page.getByRole('button', { name:'Check cancellation status' }).last().click();
-      await page.getByText(/Cancelled — nothing was published/).last().waitFor();
-      assert(requests.length === 2 && requests.every(r => r.decision === 'cancel' && r.confirmationId === requests[0].confirmationId), 'Cancellation retry changed decision or id');
+      if (afterCommit) {
+        await page.getByText('Proposal closed — cancellation result unavailable').last().waitFor();
+        await page.getByText(/That proposal is no longer open/).last().waitFor();
+      } else {
+        await page.waitForTimeout(150);
+        await page.getByRole('button', { name:'Check cancellation status' }).last().waitFor();
+        await page.getByRole('button', { name:'Check cancellation status' }).last().click();
+        await page.getByText(/Cancelled — nothing was published/).last().waitFor();
+      }
+      assert(requests.length === (afterCommit ? 2 : 3) && requests.every(r => r.decision === 'cancel' && r.confirmationId === requests[0].confirmationId), 'Repeated cancellation retry changed decision or id');
+      cancelledIds.push(requests[0].confirmationId);
       assert(count() === before, 'Cancellation retry published a version');
       await page.unroute('**/api/conv/confirm');
     }
+    const teachingCount = () => Number(sql("select count(*) from dps_att.schedule_versions where definition_id='b0000000-0000-4000-8000-000000000002'"));
+    const teachingBefore = teachingCount();
+    await page.locator('#chat-composer-input').fill('Change Teaching hours to 8 AM to 3 PM from 28 December');
+    await page.keyboard.press('Enter');
+    await page.getByRole('button', { name:/Confirm and publish/ }).last().waitFor();
+    const approval = [];
+    await page.route('**/api/conv/confirm', route => {
+      approval.push(JSON.parse(route.request().postData()));
+      return approval.length === 1 ? route.abort('failed') : route.continue();
+    });
+    await page.getByRole('button', { name:/Confirm and publish/ }).last().click();
+    await page.getByRole('button', { name:'Check approval result' }).last().waitFor();
+    assert(teachingCount() === teachingBefore, 'Pre-request approval failure published');
+    await page.getByRole('button', { name:'Check approval result' }).last().click();
+    await page.getByText(/Published\./).last().waitFor();
+    assert(approval.length === 2 && approval.every(r => r.decision === 'approve' && r.confirmationId === approval[0].confirmationId), 'Approval retry changed decision or id');
+    assert(!cancelledIds.includes(approval[0].confirmationId), 'New proposal inherited a cancelled confirmation ID');
+    assert(teachingCount() === teachingBefore + 1 && count() === before, 'Mixed-card decisions published the wrong schedule');
     await ctx.close();
-    return { before, after:count(), postCommitResponseLost:true };
+    return { before, after:count(), postCommitResponseLost:true, mixedCardApproval:{ before:teachingBefore, after:teachingCount() } };
   });
 
   await check('N03-approval-post-commit-response-loss', async () => {
@@ -362,26 +391,8 @@ try {
     await page.getByText(/Already saved — no second change was applied/).first().waitFor();
     assert(requests.length === 2 && requests.every(r => r.decision === 'approve' && r.confirmationId === requests[0].confirmationId), 'Approval retry changed decision or id');
     assert(count() === before + 1, 'Approval retry published a duplicate');
-    await page.unroute('**/api/conv/confirm');
-    const teachingCount = () => Number(sql("select count(*) from dps_att.schedule_versions where definition_id='b0000000-0000-4000-8000-000000000002'"));
-    const teachingBefore = teachingCount();
-    await page.locator('#chat-composer-input').fill('Change Teaching hours to 8 AM to 3 PM from 28 December');
-    await page.keyboard.press('Enter');
-    await page.getByRole('button', { name:/Confirm and publish/ }).last().waitFor();
-    const preRequest = [];
-    await page.route('**/api/conv/confirm', route => {
-      preRequest.push(JSON.parse(route.request().postData()));
-      return preRequest.length === 1 ? route.abort('failed') : route.continue();
-    });
-    await page.getByRole('button', { name:/Confirm and publish/ }).last().click();
-    await page.getByRole('button', { name:'Check approval result' }).last().waitFor();
-    assert(teachingCount() === teachingBefore, 'Pre-request approval failure published');
-    await page.getByRole('button', { name:'Check approval result' }).last().click();
-    await page.getByText(/Published\./).last().waitFor();
-    assert(preRequest.length === 2 && preRequest.every(r => r.decision === 'approve' && r.confirmationId === preRequest[0].confirmationId), 'Pre-request approval retry changed decision or id');
-    assert(teachingCount() === teachingBefore + 1, 'Pre-request approval retry did not publish exactly once');
     await ctx.close();
-    return { before, after:count(), postCommitResponseLost:true, preRequestRecovery:{ before:teachingBefore, after:teachingCount() } };
+    return { before, after:count(), postCommitResponseLost:true };
   });
 
   await check('N01-forced-session-expiry-pending-proposal', async () => {
